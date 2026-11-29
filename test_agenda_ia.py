@@ -14,9 +14,9 @@ def bo(dia, hora=0, minuto=0):
     return datetime(2026, 11, dia, hora, minuto, tzinfo=ia.TZ_BO)
 
 
-def evento(fecha="2026-11-29", hora="17:15", local="Bolívar", visitante="Always Ready"):
+def evento(fecha="2026-11-29", hora="17:15", local="Bolívar", visitante="Always Ready", **extra):
     return {"fecha": fecha, "hora": hora, "local": local, "visitante": visitante,
-            "titulo": "", "competencia": "Liga", "canal": ""}
+            "titulo": "", "competencia": "Liga", "canal": "", **extra}
 
 
 class Falso:
@@ -40,8 +40,8 @@ class Base(unittest.TestCase):
         (self.salida / "media").mkdir()
         (self.salida / "media" / "a.jpg").write_bytes(b"imagen")
 
-    def pub(self, texto="Fixture de la fecha", dia=26, id="p1", imagenes=1):
-        return {"id": id, "fuente": "entelgol", "texto": texto, "fecha_unix": int(bo(dia, 1).timestamp()),
+    def pub(self, texto="Fixture de la fecha", dia=26, id="p1", imagenes=1, hora=1):
+        return {"id": id, "fuente": "entelgol", "texto": texto, "fecha_unix": int(bo(dia, hora).timestamp()),
                 "imagenes": [{"archivo": "media/a.jpg", "texto_ocr": ""} for _ in range(imagenes)]}
 
     def leer(self, falso, publicaciones):
@@ -183,7 +183,7 @@ class TextoYVideos(Base):
                 "marcador_local": a, "marcador_visitante": b, **extra}
 
     def test_el_resultado_final_se_une_al_partido_anunciado(self):
-        fixture, final = self.pub(id="f", dia=26), self.pub(id="r", dia=29)
+        fixture, final = self.pub(id="f", dia=26), self.pub(id="r", dia=29, hora=21)
         fixture["imagenes"][0]["ia_eventos"] = [evento(local="Bolívar", visitante="Always Ready")]
         # el afiche del resultado trae los equipos al revés y un nombre abreviado
         final["imagenes"][0]["ia_eventos"] = [self.resultado("Always Ready", "Bolivar", "0", "2")]
@@ -300,6 +300,86 @@ class Nombres(Base):
         p["imagenes"][0]["ia_eventos"] = [evento(local="ATL. Madrid", visitante="Elche")]
         canon = ia.canon_de([p], [["Atlético de Madrid", "Atletico Madrid", "ATL. Madrid"]])
         self.assertEqual(ia.eventos_del_feed([p], canon)[0]["local"], "Atlético de Madrid")
+
+
+class Confusiones(Base):
+    """Casos reales: un resultado de Sub-19 no debe pegarse al partido de primera división."""
+
+    def resultado(self, local, visitante, a, b, **extra):
+        return {**evento(hora="", local=local, visitante=visitante), "estado": "finalizado",
+                "marcador_local": a, "marcador_visitante": b, **extra}
+
+    def test_un_resultado_juvenil_no_se_pega_al_partido_de_primera(self):
+        fixture, juvenil = self.pub(id="f", dia=26), self.pub(id="j", dia=29, hora=12)
+        fixture["imagenes"][0]["ia_eventos"] = [evento(local="Bolívar", visitante="Always Ready", fecha="2026-11-29")]
+        juvenil["imagenes"][0]["ia_eventos"] = [
+            self.resultado("ABB", "Bolívar", "2", "4", competencia="Liga Nacional Sub-19", fecha="2026-11-29")]
+        eventos = ia.eventos_del_feed([fixture, juvenil])
+        primera = next(e for e in eventos if e["titulo"] == "Bolívar vs Always Ready")
+        self.assertEqual((primera["estado"], primera["marcador_local"]), ("programado", None))
+
+    def test_un_resultado_publicado_antes_del_partido_no_es_de_ese_partido(self):
+        fixture, antes = self.pub(id="f", dia=26), self.pub(id="a", dia=29, hora=11)   # el partido es 17:15
+        fixture["imagenes"][0]["ia_eventos"] = [evento(local="Bolívar", visitante="Always Ready", fecha="2026-11-29")]
+        antes["imagenes"][0]["ia_eventos"] = [self.resultado("Bolívar", "Always Ready", "4", "2", fecha="2026-11-29")]
+        primera = next(e for e in ia.eventos_del_feed([fixture, antes]) if e["hora_confirmada"])
+        self.assertEqual(primera["estado"], "programado")
+
+    def test_el_partido_de_otra_categoria_no_cuenta_como_cambio_de_hora(self):
+        pro, juvenil = self.pub(id="p", dia=26), self.pub(id="j", dia=27)
+        pro["imagenes"][0]["ia_eventos"] = [evento(local="Bolívar", visitante="Always Ready", hora="17:15")]
+        juvenil["imagenes"][0]["ia_eventos"] = [
+            evento(local="Bolívar", visitante="Always Ready", hora="09:00", competencia="Liga Nacional Sub-17")]
+        self.assertEqual(len(ia.eventos_del_feed([pro, juvenil])), 2)
+
+
+class Goleadores(Base):
+    TABLA = [{"posicion": str(i), "jugador": n, "equipo": "Bolívar", "puntos": str(20 - i), "jugados": ""}
+             for i, n in enumerate(["Enrique Triverio", "Juan Fajardo", "Willie Barbosa"], 1)]
+
+    def test_los_goleadores_van_aparte_de_las_posiciones(self):
+        p = self.pub()
+        p["imagenes"][0]["ia_tablas"] = [{"tipo": "goleadores", "competencia": "Liga Boliviana", "grupo": "", "filas": self.TABLA}]
+        self.assertEqual(ia.tablas_del_feed([p]), [])
+        [g] = ia.goleadores_del_feed([p])
+        self.assertEqual((g["filas"][0]["jugador"], g["filas"][0]["goles"], g["filas"][0]["equipo"]), ("Enrique Triverio", 19, "Bolívar"))
+
+    def test_una_tabla_vieja_de_goleadores_sin_tipo_no_sale_como_posiciones(self):
+        p = self.pub(texto="TRIVERIO LIDERA LA TABLA DE ARTILLEROS")
+        viejas = [{"posicion": f["posicion"], "equipo": f["jugador"], "puntos": f["puntos"], "jugados": ""} for f in self.TABLA]
+        p["imagenes"][0]["ia_tablas"] = [{"competencia": "Liga Boliviana", "grupo": "", "filas": viejas}]
+        self.assertEqual(ia.tablas_del_feed([p]), [])
+        self.assertEqual(ia.goleadores_del_feed([p])[0]["filas"][0]["jugador"], "Enrique Triverio")
+
+    def test_se_vuelve_a_leer_una_vez_lo_que_hablaba_de_goleadores(self):
+        p = self.pub(texto="Tabla de goleadores", dia=25)
+        p["imagenes"][0].update(ia_eventos=[], ia_version=3)
+        respuesta = {"outputs": [{"type": "text", "text": json.dumps({"eventos": [], "alineaciones": [], "tablas": [
+            {"tipo": "goleadores", "competencia": "Liga", "grupo": "", "filas": self.TABLA}]})}]}
+        falso = Falso(respuesta=respuesta)
+        self.leer(falso, [p])
+        self.leer(falso, [p])
+        self.assertEqual(len(falso.pedidos), 1)
+        self.assertEqual(p["imagenes"][0]["ia_version"], ia.VERSION_IA)
+
+
+class Torneos(Base):
+    def test_un_solo_nombre_por_torneo(self):
+        nombres = ["Liga Boliviana", "Liga Boliviana", "Liga Profesional de Fútbol Boliviano", "LaLiga", "LALIGA EA SPORTS",
+                   "Liga Nacional Sub-19", "Liga Nacional Sub 19", "Liga Nacional Sub-15", "Liga 1XBET.TV", "La Liga (España)"]
+        publicaciones = []
+        for i, n in enumerate(nombres):
+            p = self.pub(id=str(i))
+            p["imagenes"][0]["ia_eventos"] = [evento(competencia=n)]
+            publicaciones.append(p)
+        canon = ia.canon_torneos(publicaciones)
+        self.assertEqual(canon["Liga Profesional de Fútbol Boliviano"], "Liga Boliviana")
+        self.assertEqual(canon["LALIGA EA SPORTS"], canon["LaLiga"])
+        self.assertEqual(canon["La Liga (España)"], canon["LaLiga"])
+        self.assertEqual(canon["Liga 1XBET.TV"], canon["Liga Boliviana"])
+        self.assertEqual(canon["Liga Nacional Sub 19"], canon["Liga Nacional Sub-19"])
+        self.assertNotEqual(canon["Liga Nacional Sub-19"], canon["Liga Nacional Sub-15"])
+        self.assertNotEqual(canon["Liga Nacional Sub-19"], canon["Liga Boliviana"])
 
 
 class Escudos(Base):

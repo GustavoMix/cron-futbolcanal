@@ -183,6 +183,14 @@ promocion u otro. Un solo pedido por corrida para hasta 40 publicaciones (`clasi
 con `numero`, `nombre` y `rol`: capitan, arquero o vacío). Se pegan al partido de ese día; si
 no había uno anunciado, se crea. Una alineación con menos de 5 jugadores por lado se descarta.
 
+**Goleadores:** la tabla de máximos anotadores sale aparte, en `goleadores` (`competencia`,
+`actualizado`, `filas` con `posicion`, `jugador`, `equipo` y `goles`), y ya no se mezcla con
+`tablas` (posiciones). Los nombres de torneo también se unifican ("Liga Boliviana" y "Liga
+Profesional de Fútbol Boliviano" son uno).
+
+**Resultados:** un resultado solo se une a un partido si coinciden los dos equipos, es de la
+misma categoría (un Sub-19 no es el de primera) y se publicó después de que empezara.
+
 Cada imagen se analiza una sola vez. En `paginas.json`, `ia` fija el modelo, cuántos días
 hacia atrás se miran y cuántas imágenes como máximo por corrida. Si se agota el cupo gratuito,
 lo pendiente se lee en otra corrida. En el plan gratuito Google puede usar lo que se le envía.

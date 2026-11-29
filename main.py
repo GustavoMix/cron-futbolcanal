@@ -362,8 +362,10 @@ def main() -> int:
     agenda_ia.leer_afiches(salida, publicaciones, cfg)
     clasificar_ia.clasificar(publicaciones, cfg)
     canon = agenda_ia.canon_de(publicaciones, agenda_ia.equipos_conocidos())
-    eventos = agenda_ia.eventos_del_feed(publicaciones, canon)
-    tablas = agenda_ia.tablas_del_feed(publicaciones, canon)
+    torneos_canon = agenda_ia.canon_torneos(publicaciones)
+    eventos = agenda_ia.eventos_del_feed(publicaciones, canon, torneos_canon)
+    tablas = agenda_ia.tablas_del_feed(publicaciones, canon, torneos_canon)
+    goleadores = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon)
     escudos = agenda_ia.publicar_escudos(salida, URL_BASE)
     try:  # un fallo aquí nunca debe impedir publicar las noticias
         escudos += escudos_auto.completar(salida, URL_BASE, eventos, escudos, cfg)
@@ -386,6 +388,7 @@ def main() -> int:
         "escudos": escudos,
         "torneos": torneos,
         "tablas": tablas,
+        "goleadores": goleadores,
         "plan": plan,
     })
     guardar_json(salida / "estado.json", {"fotos_abiertas": sorted(abiertas, key=int)[-1000:]})

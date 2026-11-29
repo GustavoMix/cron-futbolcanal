@@ -88,29 +88,75 @@ def main():
         probar(nombre, c)
 
 
-def como_el_cron():
-    """Repite lo que hace el cron: leer_afiches con varias imágenes seguidas, buenas y malas mezcladas."""
+IMAGENES = [("buena", BUENA), ("mala", MALA), ("mala", "media/futbolcanal/f_122188230338653203.jpg"),
+            ("mala", "media/entelgol/f_122142744530922481.jpg"), ("buena", "media/entelgol/f_122142860606922481.jpg"),
+            ("buena", "media/entelgol/f_122142857864922481.jpg")]
+
+
+def preparar():
     import tempfile
     from pathlib import Path
-    agenda_ia.REINTENTOS = 2
     carpeta = Path(tempfile.mkdtemp())
-    imagenes = [("buena", BUENA), ("mala", MALA), ("mala", "media/futbolcanal/f_122188230338653203.jpg"),
-                ("mala", "media/entelgol/f_122142744530922481.jpg"), ("buena", "media/entelgol/f_122142860606922481.jpg"),
-                ("buena", "media/entelgol/f_122142857864922481.jpg")]
     publicaciones = []
-    for i, (clase, ruta) in enumerate(imagenes):
+    for i, (clase, ruta) in enumerate(IMAGENES):
         destino = carpeta / ruta
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(bajar(ruta))
         publicaciones.append({"id": f"d{i}", "fuente": "x", "texto": f"Partidos de hoy: A vs B ({clase})", "tipo": "foto",
                               "fecha_unix": time.time() - 3600, "imagenes": [{"archivo": ruta, "texto_ocr": ""}]})
-    print("--- leer_afiches como en el cron (orden: " + ", ".join(c for c, _ in imagenes) + ")", flush=True)
-    inicio = time.time()
-    agenda_ia.leer_afiches(carpeta, publicaciones, {"ia": {"max_imagenes_por_corrida": 6}})
-    print(f"--- terminó en {time.time() - inicio:.0f}s", flush=True)
+    return carpeta, publicaciones
+
+
+def registrar_pedidos():
+    """Anota cada pedido a Google con su hora y resultado."""
+    original, inicio = agenda_ia.pedir_a_gemini, time.time()
+
+    def con_registro(clave, cuerpo):
+        n = len(json.dumps(cuerpo))
+        try:
+            r = original(clave, cuerpo)
+            print(f"      [{time.time() - inicio:5.1f}s] pedido OK     ({n} bytes)", flush=True)
+            return r
+        except urllib.error.HTTPError as e:
+            print(f"      [{time.time() - inicio:5.1f}s] pedido FALLÓ  HTTP {e.code} ({n} bytes)", flush=True)
+            raise
+    agenda_ia.pedir_a_gemini = con_registro
+    return original
+
+
+def resumen(imagenes, publicaciones):
     for (clase, ruta), p in zip(imagenes, publicaciones):
         img = p["imagenes"][0]
-        print(f"    {clase:6} {ruta.split('/')[-1]}: {'LEÍDA' if 'ia_eventos' in img else 'sin leer (fallos: ' + str(img.get('ia_fallos', 0)) + ')'}", flush=True)
+        print(f"    {clase:6} {ruta.split('/')[-1]}: {'LEÍDA' if 'ia_eventos' in img else 'sin leer'}", flush=True)
+
+
+def variante(titulo: str, reintentos: int, modo: str):
+    print(f"--- {titulo}", flush=True)
+    carpeta, publicaciones = preparar()
+    agenda_ia.REINTENTOS = reintentos
+    original = registrar_pedidos()
+    clave = os.environ["GEMINI_API_KEY"].strip()
+    try:
+        if modo == "leer_afiches":
+            agenda_ia.leer_afiches(carpeta, publicaciones, {"ia": {"max_imagenes_por_corrida": 6}})
+        else:   # "analizar": lo mismo que hace leer_afiches, sin su envoltura
+            for i, p in enumerate(publicaciones):
+                if i:
+                    time.sleep(7)
+                try:
+                    p["imagenes"][0]["ia_eventos"], _, _ = agenda_ia.analizar(
+                        lambda c: agenda_ia.pedir_a_gemini(clave, c), agenda_ia.MODELO, carpeta / p["imagenes"][0]["archivo"], p)
+                except Exception as e:
+                    print(f"      falló: {type(e).__name__} {e}", flush=True)
+    finally:
+        agenda_ia.pedir_a_gemini = original
+    resumen(IMAGENES, publicaciones)
+
+
+def como_el_cron():
+    variante("A. analizar() una por una, sin reintentos, pausa de 7 s", 0, "analizar")
+    variante("B. leer_afiches() sin reintentos", 0, "leer_afiches")
+    variante("C. leer_afiches() con reintentos (como en el cron)", 2, "leer_afiches")
 
 
 if __name__ == "__main__":

@@ -531,11 +531,10 @@ PATROCINIOS = {"ea", "sports", "1xbet", "tv", "entel", "bet"}
 
 
 def _palabras_torneo(nombre: str) -> set[str]:
-    texto = clave_equipo(nombre).replace("la liga", "laliga")
+    bolivia = bool(re.search(r"1\s*xbet", nombre, re.I))   # "Liga 1XBET.TV" es la liga profesional de Bolivia
+    texto = clave_equipo(re.sub(r"1\s*xbet\s*\.?\s*(tv)?", " ", nombre, flags=re.I)).replace("la liga", "laliga")
     palabras = {t[:6] for t in texto.split() if t not in PATROCINIOS}
-    if "1xbet" in texto.split():   # "Liga 1XBET.TV" es el nombre de la liga profesional de Bolivia
-        palabras.add("bolivi")
-    return palabras
+    return palabras | {"bolivi"} if bolivia else palabras
 
 
 def mismo_torneo(a: str, b: str) -> bool:

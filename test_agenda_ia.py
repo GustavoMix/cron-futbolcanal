@@ -444,11 +444,34 @@ class Reintentos(unittest.TestCase):
         self.assertEqual(abrir.call_count, 1)
 
 
+class ClaveDeLaApi(Base):
+    """Error real: tras leer la primera imagen se pisaba la clave y Google rechazaba el resto."""
+
+    def test_todas_las_imagenes_se_piden_con_la_misma_clave(self):
+        import unittest.mock as mock
+        (self.salida / "media" / "b.jpg").write_bytes(b"otra")
+        p = {**self.pub(), "imagenes": [{"archivo": "media/a.jpg", "texto_ocr": ""}, {"archivo": "media/b.jpg", "texto_ocr": ""},
+                                          {"archivo": "media/a.jpg", "texto_ocr": ""}]}
+        claves = []
+
+        def falso(clave, cuerpo):
+            claves.append(clave)
+            return {"outputs": [{"type": "text", "text": json.dumps({"eventos": [], "tablas": [], "alineaciones": []})}]}
+
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "clave-de-prueba"}), mock.patch.object(ia, "pedir_a_gemini", falso):
+            ia.leer_afiches(self.salida, [p], {"ia": {"pausa_seg": 0}}, ahora=bo(27, 15).timestamp())
+        self.assertEqual(claves, ["clave-de-prueba"] * 3)
+
+
 class ColaTrabada(Base):
     """Casos reales: tres imágenes fallaban siempre y dejaban sin leer a las demás."""
 
     def setUp(self):
         super().setUp()
+        import unittest.mock as mock
+        parche = mock.patch.object(ia, "FALLOS_VALIDOS_DESDE", 0)   # las fechas de estas pruebas son anteriores a la real
+        parche.start()
+        self.addCleanup(parche.stop)
         (self.salida / "media" / "mala.jpg").write_bytes(b"mala")
         self.mala = {"archivo": "media/mala.jpg", "texto_ocr": ""}
         self.buena = {"archivo": "media/a.jpg", "texto_ocr": ""}
@@ -484,6 +507,12 @@ class ColaTrabada(Base):
         self.correr(base + 3 * 86400)
         self.assertEqual(self.vistas, [b"mala"])
         self.assertEqual(self.mala["ia_fallos"], 4)
+
+    def test_los_fallos_contados_antes_del_arreglo_de_la_clave_no_cuentan(self):
+        self.mala.update(ia_fallos=3, ia_fallo_unix=1000)       # de cuando la clave se pisaba
+        ia.FALLOS_VALIDOS_DESDE = 5000
+        self.correr(bo(27, 15).timestamp())
+        self.assertIn(b"mala", self.vistas)
 
     def test_si_un_dia_se_lee_se_borra_el_conteo(self):
         self.mala.update(ia_fallos=2, ia_fallo_unix=1)

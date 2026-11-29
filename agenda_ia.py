@@ -33,6 +33,7 @@ PAUSA_SEG = 7          # el plan gratuito limita los pedidos por minuto
 FALLOS_SEGUIDOS = 3
 MAX_FALLOS_IMAGEN = 3       # una imagen que falla esta cantidad de corridas se aparta un tiempo
 ESPERA_FALLOS_SEG = 2 * 86400
+FALLOS_VALIDOS_DESDE = 1795980307   # los fallos anteriores se debían a un error del propio programa, no de las imágenes
 
 # Solo se envían a la IA las imágenes que parecen anunciar partidos u horarios.
 CANDIDATA = re.compile(
@@ -191,7 +192,8 @@ def pendientes(publicaciones: list[dict], ahora: float, dias: int, dias_releer: 
                 nueva = edad <= dias_releer * 86400 and any(
                     version < desde and patron.search(texto) for desde, patron in RELEER.items())
             # Una imagen que sigue fallando no puede trabar la cola: se aparta dos días y se vuelve a probar.
-            if nueva and img.get("ia_fallos", 0) >= MAX_FALLOS_IMAGEN and ahora - img.get("ia_fallo_unix", 0) < ESPERA_FALLOS_SEG:
+            if (nueva and img.get("ia_fallos", 0) >= MAX_FALLOS_IMAGEN and img.get("ia_fallo_unix", 0) >= FALLOS_VALIDOS_DESDE
+                    and ahora - img.get("ia_fallo_unix", 0) < ESPERA_FALLOS_SEG):
                 continue
             if nueva:
                 lista.append((p, img))
@@ -314,11 +316,12 @@ def leer_afiches(salida: Path, publicaciones: list[dict], cfg: dict, pedir=None,
             imagen["ia_version"] = VERSION_IA
             imagen.pop("ia_fallos", None)
             imagen.pop("ia_fallo_unix", None)
-            for clave, valor in (("ia_tablas", tablas), ("ia_alineaciones", alineaciones)):
+            # Ojo: la variable del bucle NO puede llamarse "clave": es la de la API y `pedir` la usa.
+            for campo, valor in (("ia_tablas", tablas), ("ia_alineaciones", alineaciones)):
                 if valor:
-                    imagen[clave] = valor
+                    imagen[campo] = valor
                 else:
-                    imagen.pop(clave, None)
+                    imagen.pop(campo, None)
         except Exception as e:
             codigo = getattr(e, "code", None)
             print(f"  IA falló en {imagen.get('archivo', 'una publicación')} (fallo {imagen.get('ia_fallos', 0) + 1}): "

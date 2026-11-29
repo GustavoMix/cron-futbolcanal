@@ -88,5 +88,31 @@ def main():
         probar(nombre, c)
 
 
+def como_el_cron():
+    """Repite lo que hace el cron: leer_afiches con varias imágenes seguidas, buenas y malas mezcladas."""
+    import tempfile
+    from pathlib import Path
+    agenda_ia.REINTENTOS = 2
+    carpeta = Path(tempfile.mkdtemp())
+    imagenes = [("buena", BUENA), ("mala", MALA), ("mala", "media/futbolcanal/f_122188230338653203.jpg"),
+                ("mala", "media/entelgol/f_122142744530922481.jpg"), ("buena", "media/entelgol/f_122142860606922481.jpg"),
+                ("buena", "media/entelgol/f_122142857864922481.jpg")]
+    publicaciones = []
+    for i, (clase, ruta) in enumerate(imagenes):
+        destino = carpeta / ruta
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(bajar(ruta))
+        publicaciones.append({"id": f"d{i}", "fuente": "x", "texto": f"Partidos de hoy: A vs B ({clase})", "tipo": "foto",
+                              "fecha_unix": time.time() - 3600, "imagenes": [{"archivo": ruta, "texto_ocr": ""}]})
+    print("--- leer_afiches como en el cron (orden: " + ", ".join(c for c, _ in imagenes) + ")", flush=True)
+    inicio = time.time()
+    agenda_ia.leer_afiches(carpeta, publicaciones, {"ia": {"max_imagenes_por_corrida": 6}})
+    print(f"--- terminó en {time.time() - inicio:.0f}s", flush=True)
+    for (clase, ruta), p in zip(imagenes, publicaciones):
+        img = p["imagenes"][0]
+        print(f"    {clase:6} {ruta.split('/')[-1]}: {'LEÍDA' if 'ia_eventos' in img else 'sin leer (fallos: ' + str(img.get('ia_fallos', 0)) + ')'}", flush=True)
+
+
 if __name__ == "__main__":
     main()
+    como_el_cron()

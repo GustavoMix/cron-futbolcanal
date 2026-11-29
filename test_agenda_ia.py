@@ -444,6 +444,54 @@ class Reintentos(unittest.TestCase):
         self.assertEqual(abrir.call_count, 1)
 
 
+class ColaTrabada(Base):
+    """Casos reales: tres imágenes fallaban siempre y dejaban sin leer a las demás."""
+
+    def setUp(self):
+        super().setUp()
+        (self.salida / "media" / "mala.jpg").write_bytes(b"mala")
+        self.mala = {"archivo": "media/mala.jpg", "texto_ocr": ""}
+        self.buena = {"archivo": "media/a.jpg", "texto_ocr": ""}
+        self.p = {**self.pub(), "imagenes": [self.mala, self.buena]}
+        self.vistas = []
+
+    def pedir(self, cuerpo):
+        import base64
+        imagen = base64.b64decode(cuerpo["input"][1]["data"])
+        self.vistas.append(imagen)
+        if imagen == b"mala":
+            raise ConnectionError("rechazada")
+        return {"outputs": [{"type": "text", "text": json.dumps({"eventos": []})}]}
+
+    def correr(self, ahora):
+        ia.leer_afiches(self.salida, [self.p], {"ia": {"pausa_seg": 0}}, pedir=self.pedir, ahora=ahora)
+
+    def test_una_imagen_que_siempre_falla_se_aparta_y_las_demas_siguen(self):
+        base = bo(27, 15).timestamp()
+        for corrida in range(3):
+            self.correr(base + corrida * 3600)
+        self.assertEqual(self.mala["ia_fallos"], 3)
+        self.assertIn("ia_eventos", self.buena)
+        self.vistas.clear()
+        self.correr(base + 4 * 3600)
+        self.assertEqual(self.vistas, [])          # ya no se insiste con la mala
+
+    def test_se_vuelve_a_probar_pasados_dos_dias(self):
+        base = bo(27, 15).timestamp()
+        for corrida in range(3):
+            self.correr(base + corrida * 3600)
+        self.vistas.clear()
+        self.correr(base + 3 * 86400)
+        self.assertEqual(self.vistas, [b"mala"])
+        self.assertEqual(self.mala["ia_fallos"], 4)
+
+    def test_si_un_dia_se_lee_se_borra_el_conteo(self):
+        self.mala.update(ia_fallos=2, ia_fallo_unix=1)
+        (self.salida / "media" / "mala.jpg").write_bytes(b"ahora buena")
+        self.correr(bo(27, 15).timestamp())
+        self.assertNotIn("ia_fallos", self.mala)
+
+
 class Escudos(Base):
     def test_nombres(self):
         self.assertEqual(ia.clave_equipo("CDT. Real Oruro"), "real oruro")

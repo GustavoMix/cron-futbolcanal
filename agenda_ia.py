@@ -31,6 +31,8 @@ VERSION_IA = 4         # 2 = tablas y resultados; 3 = alineaciones; 4 = tablas d
 MAXIMO_POR_CORRIDA = 20
 PAUSA_SEG = 7          # el plan gratuito limita los pedidos por minuto
 FALLOS_SEGUIDOS = 3
+MAX_FALLOS_IMAGEN = 3       # una imagen que falla esta cantidad de corridas se aparta un tiempo
+ESPERA_FALLOS_SEG = 2 * 86400
 
 # Solo se envían a la IA las imágenes que parecen anunciar partidos u horarios.
 CANDIDATA = re.compile(
@@ -188,6 +190,9 @@ def pendientes(publicaciones: list[dict], ahora: float, dias: int, dias_releer: 
                 version = img.get("ia_version", 1)
                 nueva = edad <= dias_releer * 86400 and any(
                     version < desde and patron.search(texto) for desde, patron in RELEER.items())
+            # Una imagen que sigue fallando no puede trabar la cola: se aparta dos días y se vuelve a probar.
+            if nueva and img.get("ia_fallos", 0) >= MAX_FALLOS_IMAGEN and ahora - img.get("ia_fallo_unix", 0) < ESPERA_FALLOS_SEG:
+                continue
             if nueva:
                 lista.append((p, img))
     return sorted(lista, key=lambda par: not CALENDARIO.search(
@@ -269,6 +274,15 @@ def analizar(pedir, modelo: str, ruta: Path | None, publicacion: dict) -> tuple[
     }))
 
 
+def _resumen_error(e: Exception) -> str:
+    """El mensaje de Google en una línea, en vez del JSON entero."""
+    try:
+        error = json.loads(getattr(e, "detalle", "") or "{}").get("error", {})
+        return f"[{error.get('status', '')}: {error.get('message', '')}]"
+    except ValueError:
+        return getattr(e, "detalle", "")[:150].replace("\n", " ")
+
+
 def leer_afiches(salida: Path, publicaciones: list[dict], cfg: dict, pedir=None, ahora: float | None = None):
     """Analiza las imágenes pendientes. Un problema con la IA nunca detiene la lectura de noticias."""
     ia = cfg.get("ia", {})
@@ -298,6 +312,8 @@ def leer_afiches(salida: Path, publicaciones: list[dict], cfg: dict, pedir=None,
             ruta = salida / imagen["archivo"] if "archivo" in imagen else None
             imagen["ia_eventos"], tablas, alineaciones = analizar(pedir, modelo, ruta, publicacion)
             imagen["ia_version"] = VERSION_IA
+            imagen.pop("ia_fallos", None)
+            imagen.pop("ia_fallo_unix", None)
             for clave, valor in (("ia_tablas", tablas), ("ia_alineaciones", alineaciones)):
                 if valor:
                     imagen[clave] = valor
@@ -305,7 +321,11 @@ def leer_afiches(salida: Path, publicaciones: list[dict], cfg: dict, pedir=None,
                     imagen.pop(clave, None)
         except Exception as e:
             codigo = getattr(e, "code", None)
-            print(f"  IA falló en {imagen['archivo']}: {type(e).__name__}: {e} {getattr(e, 'detalle', '')}"[:500])
+            print(f"  IA falló en {imagen.get('archivo', 'una publicación')} (fallo {imagen.get('ia_fallos', 0) + 1}): "
+                  f"{type(e).__name__}: {e} {_resumen_error(e)}"[:500])
+            if codigo not in (401, 403, 404, 429):   # lo demás es de esta imagen, no de la clave ni del cupo
+                imagen["ia_fallos"] = imagen.get("ia_fallos", 0) + 1
+                imagen["ia_fallo_unix"] = int(ahora)
             fallos += 1
             # Clave o modelo mal puestos, o cupo agotado: no tiene sentido seguir ahora.
             if codigo in (401, 403, 404, 429) or fallos >= FALLOS_SEGUIDOS:

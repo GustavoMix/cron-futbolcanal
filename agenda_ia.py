@@ -421,6 +421,42 @@ def adjuntar_alineaciones(eventos: list[dict], publicaciones: list[dict], canon:
         partido["alineacion"] = {k: a[k] for k in ("dt_local", "dt_visitante", "jugadores_local", "jugadores_visitante")}
 
 
+# ---------- memoria de eventos ----------
+HORAS_RECORDADO = 48    # un partido que dejó de salir se sigue mostrando hasta 48 horas después de empezar
+
+
+def _reemplaza(nuevo: dict, viejo: dict) -> bool:
+    """¿El evento nuevo ya cubre al viejo (el mismo partido, con datos más recientes)?"""
+    if nuevo["local"] and viejo.get("local"):
+        return (_comparten_equipo(nuevo, viejo) and abs(nuevo["inicio_unix"] - viejo["inicio_unix"]) <= 7 * 86400
+                and nuevo.get("publicado_unix", 0) >= viejo.get("publicado_unix", 0))
+    if nuevo["inicio_unix"] != viejo["inicio_unix"]:
+        return False
+    a, b = clave_equipo(nuevo["titulo"]), clave_equipo(viejo["titulo"])
+    return bool(a and b) and (a == b or a in b or b in a)
+
+
+def conservar_eventos(nuevos: list[dict], previos: list[dict] | None, ahora_unix: float,
+                      horas: int = HORAS_RECORDADO) -> list[dict]:
+    """Suma a los eventos de esta corrida los de la anterior que ya no salieron.
+
+    Así un partido no desaparece porque la IA lo leyó distinto, un afiche se cayó del historial o
+    una regla cambió. Se descarta el que ya tiene un reemplazo más nuevo (mismo partido, otra hora
+    o día) y el que empezó hace más de `horas` horas.
+    """
+    resultado = list(nuevos)
+    for viejo in previos or []:
+        try:
+            if viejo["inicio_unix"] < ahora_unix - horas * 3600:
+                continue
+            if any(_reemplaza(n, viejo) for n in nuevos):
+                continue
+            resultado.append({**viejo, "recordado": True})
+        except (KeyError, TypeError):
+            continue   # un dato viejo con otro formato no debe romper la corrida
+    return sorted(resultado, key=lambda e: e["inicio_unix"])
+
+
 # ---------- nombres canónicos y tablas ----------
 def equipos_conocidos(fijos: Path = RAIZ / "escudos") -> list[list[str]]:
     """Grupos de nombres de `escudos/equipos.json`: el primero de cada grupo es el nombre oficial."""

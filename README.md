@@ -191,6 +191,11 @@ Profesional de Fútbol Boliviano" son uno).
 **Resultados:** un resultado solo se une a un partido si coinciden los dos equipos, es de la
 misma categoría (un Sub-19 no es el de primera) y se publicó después de que empezara.
 
+**Memoria de eventos:** los partidos de la corrida anterior que ya no salen en la actual (la IA
+los leyó distinto, un afiche salió del historial...) se siguen mostrando, con `recordado: true`,
+hasta 48 horas después de empezar. Se reemplazan solo si hay un anuncio más nuevo del mismo
+partido (otra hora o día) y no se mezclan categorías (Sub-19 no reemplaza a primera).
+
 Cada imagen se analiza una sola vez. En `paginas.json`, `ia` fija el modelo, cuántos días
 hacia atrás se miran y cuántas imágenes como máximo por corrida. Si se agota el cupo gratuito,
 lo pendiente se lee en otra corrida. En el plan gratuito Google puede usar lo que se le envía.

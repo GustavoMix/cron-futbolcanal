@@ -382,6 +382,49 @@ class Torneos(Base):
         self.assertNotEqual(canon["Liga Nacional Sub-19"], canon["Liga Boliviana"])
 
 
+class Memoria(Base):
+    AHORA = bo(29, 12).timestamp()
+
+    def ev(self, local="Bolívar", visitante="Always Ready", dia=29, hora=17, publicado=None, **extra):
+        inicio = bo(dia, hora, 15)
+        return {"publicacion": "p", "fuente": "entelgol", "inicio_unix": int(inicio.timestamp()),
+                "fecha": inicio.isoformat(timespec="minutes"), "hora_confirmada": True,
+                "titulo": f"{local} vs {visitante}", "local": local, "visitante": visitante, "competencia": "Liga",
+                "canal": "", "categoria": "futbol", "estadio": "", "estado": "programado",
+                "marcador_local": None, "marcador_visitante": None,
+                "publicado_unix": int((publicado or bo(26, 1)).timestamp()), **extra}
+
+    def test_un_partido_que_dejo_de_salir_se_sigue_mostrando(self):
+        antes = self.ev(alineacion={"dt_local": "X"})
+        [e] = ia.conservar_eventos([], [antes], self.AHORA)
+        self.assertTrue(e["recordado"])
+        self.assertEqual(e["alineacion"], {"dt_local": "X"})
+
+    def test_si_hay_uno_nuevo_del_mismo_partido_manda_el_nuevo(self):
+        nuevo = self.ev(hora=20, publicado=bo(28, 9))     # lo movieron a las 20:15
+        resultado = ia.conservar_eventos([nuevo], [self.ev()], self.AHORA)
+        self.assertEqual([e["fecha"][11:16] for e in resultado], ["20:15"])
+
+    def test_un_nuevo_mas_viejo_no_borra_al_recordado(self):
+        nuevo = self.ev(hora=20, publicado=bo(25, 9))
+        self.assertEqual(len(ia.conservar_eventos([nuevo], [self.ev()], self.AHORA)), 2)
+
+    def test_otra_categoria_no_reemplaza(self):
+        juvenil = self.ev(hora=9, competencia="Liga Nacional Sub-19", publicado=bo(29, 8))
+        self.assertEqual(len(ia.conservar_eventos([juvenil], [self.ev()], self.AHORA)), 2)
+
+    def test_los_muy_viejos_se_olvidan(self):
+        self.assertEqual(ia.conservar_eventos([], [self.ev(dia=26)], self.AHORA), [])
+
+    def test_un_dato_roto_no_rompe_la_corrida(self):
+        self.assertEqual(ia.conservar_eventos([], [{"titulo": "x"}, None], self.AHORA), [])
+
+    def test_los_eventos_sin_equipos_no_se_duplican(self):
+        gp = self.ev(local="", visitante="", titulo="GP de Qatar - Carrera", hora=10)
+        gp2 = {**gp, "titulo": "GP de Qatar - Carrera 2026", "publicado_unix": gp["publicado_unix"] + 100}
+        self.assertEqual(len(ia.conservar_eventos([gp2], [gp], self.AHORA)), 1)
+
+
 class Escudos(Base):
     def test_nombres(self):
         self.assertEqual(ia.clave_equipo("CDT. Real Oruro"), "real oruro")

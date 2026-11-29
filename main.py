@@ -364,6 +364,7 @@ def main() -> int:
     canon = agenda_ia.canon_de(publicaciones, agenda_ia.equipos_conocidos())
     torneos_canon = agenda_ia.canon_torneos(publicaciones)
     eventos = agenda_ia.eventos_del_feed(publicaciones, canon, torneos_canon)
+    eventos = agenda_ia.conservar_eventos(eventos, feed.get("eventos"), time.time())
     tablas = agenda_ia.tablas_del_feed(publicaciones, canon, torneos_canon)
     goleadores = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon)
     escudos = agenda_ia.publicar_escudos(salida, URL_BASE)

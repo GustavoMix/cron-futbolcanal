@@ -425,6 +425,25 @@ class Memoria(Base):
         self.assertEqual(len(ia.conservar_eventos([gp2], [gp], self.AHORA)), 1)
 
 
+class Reintentos(unittest.TestCase):
+    def test_una_clave_invalida_intermitente_se_reintenta(self):
+        import unittest.mock as mock
+        error = urllib.error.HTTPError("u", 400, "Bad", {}, io.BytesIO(b'{"error": {"details": [{"reason": "API_KEY_INVALID"}]}}'))
+        bien = mock.MagicMock()
+        bien.__enter__.return_value = io.BytesIO(b'{"ok": true}')
+        with mock.patch("urllib.request.urlopen", side_effect=[error, bien]) as abrir, mock.patch("time.sleep"):
+            self.assertEqual(ia.pedir_a_gemini("clave", {}), {"ok": True})
+        self.assertEqual(abrir.call_count, 2)
+
+    def test_un_error_de_verdad_no_se_reintenta(self):
+        import unittest.mock as mock
+        error = urllib.error.HTTPError("u", 403, "No", {}, io.BytesIO(b"{}"))
+        with mock.patch("urllib.request.urlopen", side_effect=[error]) as abrir, mock.patch("time.sleep"):
+            with self.assertRaises(urllib.error.HTTPError):
+                ia.pedir_a_gemini("clave", {})
+        self.assertEqual(abrir.call_count, 1)
+
+
 class Escudos(Base):
     def test_nombres(self):
         self.assertEqual(ia.clave_equipo("CDT. Real Oruro"), "real oruro")

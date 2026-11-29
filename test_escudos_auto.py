@@ -70,6 +70,22 @@ class Escudos(Base):
         [e] = self.correr([partido("Bolívar")], falso)
         self.assertIn("Bolívar", e["nombres"])
 
+    def test_no_toma_la_pagina_de_un_jugador_que_menciona_al_club(self):
+        falso = Falso({"Rayanne Machado": pagina(
+            "Rayanne Machado", "futbolista brasileña", "Rayanne Machado es una futbolista que juega en el Al Qadsiah.")})
+        self.assertEqual(self.correr([partido("Al Qadsiah")], falso), [])
+
+    def test_descarta_los_escudos_guardados_que_eran_de_una_persona(self):
+        (self.salida / "escudos").mkdir()
+        (self.salida / "escudos" / "auto_malo.png").write_bytes(png())
+        (self.salida / "escudos" / "auto_bien.png").write_bytes(png())
+        (self.salida / "escudos_auto.json").write_text(json.dumps({"equipos": [
+            {"nombres": ["Al Qadsiah", "Rayanne Machado"], "archivo": "auto_malo.png"},
+            {"nombres": ["Al Ittihad", "Al-Ittihad Jeddah Club"], "archivo": "auto_bien.png"}], "sin_escudo": {}}))
+        lista = self.correr([], Falso({}))
+        self.assertEqual([e["nombres"][0] for e in lista], ["Al Ittihad"])
+        self.assertFalse((self.salida / "escudos" / "auto_malo.png").exists())
+
     def test_los_escudos_a_mano_mandan(self):
         falso = Falso({})
         self.assertEqual(self.correr([partido("Bolívar")], falso, [{"nombres": ["Bolívar"], "url": "u"}]), [])

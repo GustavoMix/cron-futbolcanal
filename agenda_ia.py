@@ -194,16 +194,30 @@ def pendientes(publicaciones: list[dict], ahora: float, dias: int, dias_releer: 
         f"{par[0].get('texto', '')} {par[1].get('texto_ocr') or ''}"))
 
 
+REINTENTOS = 2          # veces que se vuelve a pedir ante un fallo pasajero de Google
+ESPERA_REINTENTO = 4    # segundos; se duplica en cada reintento
+
+
+def _es_pasajero(e: urllib.error.HTTPError) -> bool:
+    """Errores que a veces devuelve Google sin que nada esté mal: servidor ocupado o clave "inválida" intermitente."""
+    detalle = getattr(e, "detalle", "")
+    return e.code in (500, 502, 503, 504) or (e.code == 400 and "API_KEY_INVALID" in detalle)
+
+
 def pedir_a_gemini(clave: str, cuerpo: dict) -> dict:
-    pedido = urllib.request.Request(URL_API, json.dumps(cuerpo).encode(), {
-        "Content-Type": "application/json", "x-goog-api-key": clave, "Api-Revision": "2026-05-20",
-    })
-    try:
-        with urllib.request.urlopen(pedido, timeout=180) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        e.detalle = e.read().decode("utf-8", "replace")[:400]
-        raise
+    datos = json.dumps(cuerpo).encode()
+    for intento in range(REINTENTOS + 1):
+        pedido = urllib.request.Request(URL_API, datos, {
+            "Content-Type": "application/json", "x-goog-api-key": clave, "Api-Revision": "2026-05-20",
+        })
+        try:
+            with urllib.request.urlopen(pedido, timeout=180) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            e.detalle = e.read().decode("utf-8", "replace")[:400]
+            if intento == REINTENTOS or not _es_pasajero(e):
+                raise
+            time.sleep(ESPERA_REINTENTO * 2 ** intento)
 
 
 def textos_de(nodo):

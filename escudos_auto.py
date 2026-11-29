@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -24,15 +25,22 @@ import agenda_ia
 
 TZ_BO = timezone(timedelta(hours=-4))
 MAXIMO_POR_CORRIDA = 15
-PAUSA_SEG = 1.0            # Wikipedia pide no martillar el servicio
+PAUSA_SEG = 1.5            # Wikipedia pide no martillar el servicio
 REINTENTAR_DIAS = 14       # un equipo no encontrado se vuelve a buscar pasado este tiempo
 LADO_PX = 160
 
 
 def _pedir_json(url: str) -> dict:
     pedido = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(pedido, timeout=30) as r:
-        return json.load(r)
+    for intento in range(2):
+        try:
+            with urllib.request.urlopen(pedido, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or intento:
+                raise
+            # Wikipedia pide esperar: una vez más, tras el tiempo que indica (máximo 15 s).
+            time.sleep(min(int(e.headers.get("Retry-After", "5") or 5), 15))
 
 
 def _descargar(url: str) -> bytes:
@@ -57,15 +65,18 @@ def _como_png(crudo: bytes) -> bytes:
 IDIOMAS = ("es", "en")
 SUFIJO_EQUIPO = {"es": " club de fútbol", "en": " football club"}
 ES_FUTBOL = re.compile(r"f[uú]tbol|football|soccer", re.I)
-MAXIMO_CANDIDATOS = 3
+MAXIMO_CANDIDATOS = 2
 
 
 def _compacto(texto: str) -> str:
     return agenda_ia.clave_equipo(texto).replace(" ", "")
 
 
-def _coincide(nombre: str, resumen: dict, minimo: int = 4) -> bool:
-    """¿La página trata de lo que se buscó? Por el título (incluye redirecciones) o por su inicio."""
+PERSONA = re.compile(r"futbolista|footballer|soccer player|jugador|entrenador|manager|player|nacid|árbitro|referee|born\b", re.I)
+
+
+def _coincide(nombre: str, resumen: dict, minimo: int = 4, por_extracto: bool = True) -> bool:
+    """¿La página trata de lo que se buscó? Por el título (incluye redirecciones) o, en torneos, por su inicio."""
     buscado, titulo = _compacto(nombre), _compacto(resumen.get("title") or "")
     if not buscado or not titulo:
         return False
@@ -73,7 +84,7 @@ def _coincide(nombre: str, resumen: dict, minimo: int = 4) -> bool:
         return True
     if SequenceMatcher(None, buscado, titulo).ratio() >= 0.8:
         return True
-    return len(buscado) >= 6 and buscado in _compacto((resumen.get("extract") or "")[:250])
+    return por_extracto and len(buscado) >= 6 and buscado in _compacto((resumen.get("extract") or "")[:250])
 
 
 def _imagen(resumen: dict) -> str | None:
@@ -96,10 +107,13 @@ def _buscar_wiki(pedir, nombre: str, equipo: bool, pausa: float = 0.0) -> dict |
             titulo = resultado.get("title") or ""
             resumen = pedir(f"{base}/api/rest_v1/page/summary/" + urllib.parse.quote(titulo.replace(" ", "_"), safe=""))
             imagen = _imagen(resumen)
-            if not imagen or not _coincide(nombre, resumen, 4 if equipo else 6):
+            if not imagen or not _coincide(nombre, resumen, 4 if equipo else 6, por_extracto=not equipo):
                 continue
-            if equipo and not ES_FUTBOL.search(f"{resumen.get('description') or ''} {(resumen.get('extract') or '')[:300]}"):
-                continue
+            if equipo:
+                descripcion = resumen.get("description") or ""
+                # Debe ser un club de fútbol: ni una persona (un jugador del club) ni otro deporte.
+                if PERSONA.search(descripcion) or not ES_FUTBOL.search(f"{descripcion} {(resumen.get('extract') or '')[:300]}"):
+                    continue
             return {"nombre": resumen.get("title") or titulo, "imagen": imagen}
     return None
 
@@ -125,7 +139,14 @@ def completar(salida: Path, url_base: str, eventos: list[dict], fijos: list[dict
     ahora = ahora or datetime.now(TZ_BO)
     ruta = salida / "escudos_auto.json"
     cache = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
-    equipos = [e for e in cache.get("equipos", []) if (salida / "escudos" / e["archivo"]).exists()]
+    equipos = []
+    for e in cache.get("equipos", []):
+        archivo = salida / "escudos" / e["archivo"]
+        # Un escudo guardado cuya página de Wikipedia no se parece al equipo (p. ej. la de un jugador) se descarta.
+        if archivo.exists() and (len(e["nombres"]) < 2 or _coincide(e["nombres"][0], {"title": e["nombres"][1]}, 4, False)):
+            equipos.append(e)
+        elif archivo.exists():
+            archivo.unlink()
     sin_escudo = cache.get("sin_escudo", {})
 
     def tiene(nombre: str) -> bool:

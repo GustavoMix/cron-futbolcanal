@@ -396,6 +396,21 @@ class Confusiones(Base):
         self.assertEqual(len(ia.eventos_del_feed([pro, juvenil])), 2)
 
 
+class Posiciones(Base):
+    def test_trae_ganados_empatados_goles_y_diferencia(self):
+        p = self.pub()
+        filas = [{"posicion": str(i), "equipo": e, "puntos": str(30 - i), "jugados": "27", "ganados": "9", "empatados": "3",
+                  "perdidos": "", "goles_favor": "40", "goles_contra": "20", "diferencia": d}
+                 for i, (e, d) in enumerate([("Bolívar", "+36"), ("Always Ready", "−5"), ("Aurora", "")], 1)]
+        p["imagenes"][0]["ia_tablas"] = [{"tipo": "posiciones", "competencia": "Liga Boliviana", "grupo": "", "filas": filas}]
+        [t] = ia.tablas_del_feed([p])
+        a, b, c = t["filas"]
+        self.assertEqual((a["ganados"], a["empatados"], a["goles_favor"], a["goles_contra"], a["diferencia"]), (9, 3, 40, 20, 36))
+        self.assertEqual(b["diferencia"], -5)
+        self.assertNotIn("perdidos", a)
+        self.assertNotIn("diferencia", c)
+
+
 class Goleadores(Base):
     TABLA = [{"posicion": str(i), "jugador": n, "equipo": "Bolívar", "puntos": str(20 - i), "jugados": ""}
              for i, n in enumerate(["Enrique Triverio", "Juan Fajardo", "Willie Barbosa"], 1)]

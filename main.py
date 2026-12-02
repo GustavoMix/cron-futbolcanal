@@ -370,7 +370,9 @@ def main() -> int:
     asistentes = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon, "asistentes")
     escudos = agenda_ia.publicar_escudos(salida, URL_BASE)
     try:  # un fallo aquí nunca debe impedir publicar las noticias
-        escudos += escudos_auto.completar(salida, URL_BASE, eventos, escudos, cfg)
+        # También los clubes que salen en las tablas (equipos y jugadores), no solo los de la agenda.
+        de_tablas = [{"local": f.get("equipo") or "", "visitante": ""} for t in (*tablas, *goleadores, *asistentes) for f in t["filas"]]
+        escudos += escudos_auto.completar(salida, URL_BASE, [*eventos, *de_tablas], escudos, cfg)
     except Exception as e:
         print(f"Escudos automáticos fallaron: {type(e).__name__}: {e}"[:300])
     try:

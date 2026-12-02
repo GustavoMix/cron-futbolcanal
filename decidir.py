@@ -19,6 +19,7 @@ TZ_BO = timezone(timedelta(hours=-4))
 ANTES_DEL_PARTIDO = timedelta(minutes=30)
 DESPUES_DEL_PARTIDO = timedelta(minutes=150)  # desde la hora de inicio
 VIVO_VIGENTE = timedelta(hours=6)
+HORA_MANANA = 6          # primera lectura del día, hora de Bolivia
 NOVEDADES_HORAS = 3
 NOVEDADES_MINIMO = 15
 
@@ -111,6 +112,12 @@ def decidir(feed: dict, ahora: datetime) -> tuple[bool, str]:
     minutos = (ahora - ultima).total_seconds() / 60
     publicaciones = feed.get("publicaciones", [])
 
+    # Una lectura fija cada mañana: noticias, fixture y afiches frescos aunque el plan de la IA
+    # diga "calma". Se hace en la primera pasada desde las 6:00 (hora de Bolivia).
+    amanecer = ahora.replace(hour=HORA_MANANA, minute=0, second=0, microsecond=0)
+    if ahora >= amanecer and ultima < amanecer:
+        return True, f"lectura de la mañana (la última fue antes de las {HORA_MANANA}:00)"
+
     cada, motivo = CADA_CALMA, "calma"
     plan = feed.get("plan") or {}
     try:  # lo que Gemini decidió en la última lectura, según el ritmo de publicación
@@ -119,8 +126,13 @@ def decidir(feed: dict, ahora: datetime) -> tuple[bool, str]:
     except (KeyError, TypeError, ValueError):
         pass
     anunciadas = [inicio for p in publicaciones for inicio in horas_anunciadas(p)]
-    # Las que la IA leyó dentro de los afiches.
-    anunciadas += [datetime.fromtimestamp(e["inicio_unix"], TZ_BO) for e in feed.get("eventos", []) if e.get("hora_confirmada", True) and e.get("estado") != "finalizado"]
+    # Las que la IA leyó dentro de los afiches: solo partidos sin terminar; un programa no pide actualizar seguido.
+    # (Un feed anterior sin "tipo" se toma por partido si trae los dos equipos.)
+    anunciadas += [
+        datetime.fromtimestamp(e["inicio_unix"], TZ_BO) for e in feed.get("eventos", [])
+        if e.get("hora_confirmada", True) and e.get("estado") != "finalizado"
+        and e.get("tipo", "partido" if e.get("local") and e.get("visitante") else "programa") == "partido"
+    ]
     partidos = sorted({
         inicio for inicio in anunciadas
         if inicio - ANTES_DEL_PARTIDO <= ahora <= inicio + DESPUES_DEL_PARTIDO

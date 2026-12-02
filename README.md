@@ -14,6 +14,7 @@ El workflow se despierta cada 30 minutos y `decidir.py` mira la última lectura:
 | Alguna página falló | cada hora |
 | 15 o más publicaciones en las 3 horas previas a la última lectura | cada 2 horas |
 | Calma | cada 6 horas |
+| Primera pasada desde las 6:00 (Bolivia), si la última lectura fue antes | una vez por mañana, pase lo que pase |
 
 Las horas de partido salen del texto de las publicaciones ("HOY 14:00",
 "Sábado 28 ... 16:00 H"). No se leen de las fotos. GitHub puede retrasar u omitir
@@ -133,8 +134,12 @@ a Gemini (plan gratuito de Google), que devuelve equipos, fecha y hora. El resul
 `feed.json`:
 
 - `eventos`: `publicacion`, `fuente`, `inicio_unix`, `fecha`, `hora_confirmada` (falso si el
-  afiche solo dice el día), `titulo`, `local`, `visitante`, `competencia`, `canal`. La IA puede
-  equivocarse; la publicación original sirve para comprobar.
+  afiche solo dice el día), `tipo` (`partido` si trae los dos equipos, `programa` si no; solo
+  los partidos hacen que el cron actualice cada 30 min), `titulo`, `local`, `visitante`,
+  `competencia`, `canal` (número del canal de TV, si el afiche lo dice) y `senal` (nombre como
+  figura junto al partido: ESPN, ESPN2...). La IA puede equivocarse; la publicación original
+  sirve para comprobar. Si cambia lo que se lee de los afiches, sube `VERSION_LECTURA` en
+  `agenda_ia.py`: los afiches recientes con partidos se vuelven a leer una vez.
 - `escudos`: `nombres` y `url` de cada equipo que haya en la carpeta `escudos/`.
 
 Para encender la IA, crea una clave en https://aistudio.google.com/apikey (sin activar la

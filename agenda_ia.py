@@ -27,7 +27,7 @@ URL_API = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODELO = "gemini-3.5-flash-lite"
 DIAS = 7
 DIAS_RELEER = 30       # hacia atrás se vuelven a leer las tablas y resultados ya analizados antes
-VERSION_IA = 4         # 2 = tablas y resultados; 3 = alineaciones; 4 = tablas de goleadores aparte
+VERSION_IA = 5         # 2 = tablas y resultados; 3 = alineaciones; 4 = goleadores aparte; 5 = señal (ESPN2) y canal
 MAXIMO_POR_CORRIDA = 20
 PAUSA_SEG = 7          # el plan gratuito limita los pedidos por minuto
 FALLOS_SEGUIDOS = 3
@@ -46,6 +46,7 @@ RELEER = {  # versión desde la cual ya se entendía: qué textos hacen volver a
     2: re.compile(r"tabla|posiciones|clasificaci|\bpts\b|resultado|finaliz|\bfinal\b", re.I),
     3: re.compile(r"onceno|once inicial|alineaci|titulares", re.I),
     4: re.compile(r"goleador|artiller|m[aá]ximos? anotador", re.I),
+    5: re.compile(r"espn|disney|fox\s*sports|canal(?:es)?\s*\d", re.I),   # afiches que dicen en qué canal
 }
 GOLEADORES = RELEER[4]
 # Los calendarios completos van primero: traen muchos partidos de una sola vez.
@@ -72,7 +73,8 @@ ESQUEMA = _objeto({
         "visitante": {"type": "string", "description": "Segundo equipo, o vacío si no es un partido"},
         "titulo": {"type": "string", "description": "Nombre corto del evento"},
         "competencia": {"type": "string", "description": "Torneo, o vacío"},
-        "canal": {"type": "string", "description": "Solo el número de canal de TV, o vacío"},
+        "canal": {"type": "string", "description": "Solo el número del canal de TV en Bolivia (ej. 61), tomado de la leyenda del afiche; vacío si no se sabe"},
+        "senal": {"type": "string", "description": "Nombre de la señal tal como está escrito junto al partido (ej. ESPN, ESPN2, ESPN3, Disney+); vacío si no figura"},
         "categoria": {"type": "string", "description": "futbol, automovilismo, tenis, basquet, otro"},
         "estadio": {"type": "string", "description": "Estadio o ciudad si el anuncio lo dice, o vacío"},
         "estado": {"type": "string", "description": "programado, o finalizado si el anuncio da el resultado final"},
@@ -129,6 +131,9 @@ En "eventos", anota cada partido o programa que {anuncio} anuncie con un día:
 - En "categoria" pon el deporte: futbol, automovilismo (F1, MotoGP), tenis, basquet u otro.
 - Escribe los nombres de los equipos completos, sin abreviaturas ("Atlético de Madrid", no
   "ATL. Madrid").
+- "senal" es el nombre que figura junto a cada partido (ESPN, ESPN2, ESPN3...). Si el afiche trae
+  una leyenda que relaciona cada señal con un número de canal (ej. "ESPN 2 = canal 61"), pon ese
+  número en "canal" de cada partido de esa señal. Nunca confundas "ESPN2" con el canal 2.
 
 - Si la imagen es una alineación ("onceno inicial", titulares), anótala en "alineaciones": los
   jugadores de la columna izquierda son del primer equipo y los de la derecha del segundo
@@ -382,13 +387,17 @@ def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torne
                 titulo = f"{local} vs {visitante}" if local and visitante else dato("titulo")
                 if not titulo:
                     continue
-                canal = re.search(r"\d{1,3}", dato("canal"))
+                # "ESPN2" no es el canal 2: un número pegado a letras es parte del nombre de la señal.
+                canal = re.search(r"(?<![A-Za-z])\d{1,3}", dato("canal"))
                 lista.append({
                     "publicacion": p["id"], "fuente": p["fuente"], "inicio_unix": int(inicio.timestamp()),
                     "fecha": inicio.isoformat(timespec="minutes"), "hora_confirmada": bool(hora),
+                    # "partido" tiene dos equipos; lo demás (programas, anuncios) es "programa".
+                    "tipo": "partido" if local and visitante else "programa",
                     "titulo": titulo,
                     "local": local if visitante else "", "visitante": visitante if local else "",
                     "competencia": dato("competencia"), "canal": canal.group() if canal else "",
+                    "senal": dato("senal")[:30],
                     "categoria": dato("categoria").lower(), "estadio": dato("estadio"),
                     "publicado_unix": p["fecha_unix"],
                     **marcador(e),

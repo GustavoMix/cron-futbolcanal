@@ -64,6 +64,17 @@ class Decision(unittest.TestCase):
             self.assertTrue(self.correr(ahora, 30, self.partido), ahora)
         self.assertFalse(self.correr(bo(27, 19), 10, self.partido))
 
+    def test_partido_de_un_afiche_cuenta_pero_un_programa_no(self):
+        def con(evento):
+            f = feed(bo(27, 18) - timedelta(minutes=30))
+            f["eventos"] = [{"inicio_unix": int(bo(27, 19).timestamp()), "hora_confirmada": True, **evento}]
+            return decidir(f, bo(27, 18, 30))[0]
+        self.assertTrue(con({"tipo": "partido", "local": "Bolívar", "visitante": "Always Ready"}))
+        self.assertFalse(con({"tipo": "programa", "local": "", "visitante": ""}))
+        # Un feed anterior, sin "tipo", se decide por los equipos.
+        self.assertTrue(con({"local": "Bolívar", "visitante": "Always Ready"}))
+        self.assertFalse(con({"local": "", "visitante": ""}))
+
     def test_fuera_del_partido_vuelve_la_calma(self):
         for ahora in (bo(27, 18), bo(27, 22)):
             self.assertFalse(self.correr(ahora, 60, self.partido), ahora)
@@ -80,6 +91,12 @@ class Decision(unittest.TestCase):
 
     def test_pagina_fallida_cada_hora(self):
         self.assertTrue(self.correr(bo(27, 12), 60, ok=False))
+
+    def test_lectura_de_la_manana(self):
+        # Última lectura de anoche: apenas pasan las 6:00 se lee, aunque el plan diga calma.
+        self.assertTrue(self.correr(bo(27, 6, 7), 60))
+        self.assertFalse(self.correr(bo(27, 5, 37), 30))   # todavía es de madrugada
+        self.assertFalse(self.correr(bo(27, 8), 60))       # ya se leyó esta mañana
 
     def test_sin_historial(self):
         self.assertTrue(decidir({}, bo(27, 12))[0])

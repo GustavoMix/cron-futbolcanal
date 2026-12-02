@@ -96,6 +96,33 @@ class Afiches(Base):
         self.assertEqual([e["fecha"][:10] for e in eventos], ["2026-11-28", "2026-11-29"])
         self.assertEqual(eventos[1]["canal"], "61")
 
+    def test_guarda_la_senal_y_no_confunde_espn2_con_el_canal_2(self):
+        p = self.pub()
+        p["imagenes"][0]["ia_eventos"] = [
+            {**evento(), "senal": "ESPN2", "canal": "61"},
+            {**evento(local="Chelsea", visitante="Crystal Palace"), "senal": "ESPN2", "canal": "ESPN2"},
+        ]
+        por_titulo = {e["titulo"]: e for e in ia.eventos_del_feed([p])}
+        self.assertEqual((por_titulo["Bolívar vs Always Ready"]["senal"], por_titulo["Bolívar vs Always Ready"]["canal"]),
+                         ("ESPN2", "61"))
+        self.assertEqual(por_titulo["Chelsea vs Crystal Palace"]["canal"], "")
+
+    def test_los_afiches_leidos_con_version_vieja_se_leen_otra_vez(self):
+        p = self.pub(texto="Premier League por ESPN2 y ESPN3")
+        p["imagenes"][0]["ia_eventos"] = [evento()]          # sin "ia_version": lectura vieja, sin señal
+        falso = Falso([{**evento(), "senal": "ESPN2"}])
+        self.leer(falso, [p])
+        self.leer(falso, [p])
+        self.assertEqual(len(falso.pedidos), 1)               # una sola vez más
+        self.assertEqual(p["imagenes"][0]["ia_version"], ia.VERSION_IA)
+
+    def test_los_afiches_sin_eventos_no_se_releen(self):
+        p = self.pub()
+        p["imagenes"][0]["ia_eventos"] = []
+        falso = Falso()
+        self.leer(falso, [p])
+        self.assertEqual(falso.pedidos, [])
+
     def test_con_dia_pero_sin_hora(self):
         p = self.pub()
         p["imagenes"][0]["ia_eventos"] = [evento(hora="")]
@@ -112,6 +139,13 @@ class Afiches(Base):
         programa["imagenes"][0]["ia_eventos"] = [analisis, otro]
         titulos = [(e["titulo"], e["hora_confirmada"]) for e in ia.eventos_del_feed([fixture, programa])]
         self.assertEqual(titulos, [("Aurora vs The Strongest", False), ("Bolívar vs Always Ready", True)])
+
+    def test_distingue_partidos_de_programas(self):
+        p = self.pub()
+        programa = {**evento(local="", visitante=""), "titulo": "Deporteros"}
+        p["imagenes"][0]["ia_eventos"] = [evento(), programa, evento(hora="19:00", local="Aurora", visitante="")]
+        tipos = {e["titulo"]: e["tipo"] for e in ia.eventos_del_feed([p])}
+        self.assertEqual(tipos, {"Bolívar vs Always Ready": "partido", "Deporteros": "programa"})
 
     def test_descarta_fechas_imposibles(self):
         p = self.pub()

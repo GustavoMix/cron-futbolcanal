@@ -147,6 +147,12 @@ def completar(salida: Path, url_base: str, eventos: list[dict], fijos: list[dict
             equipos.append(e)
         elif archivo.exists():
             archivo.unlink()
+    # Un escudo puesto a mano manda: el automático no puede quedarse con su mismo nombre
+    # (un "Aurora" automático tapaba al Aurora de Cochabamba).
+    de_fijos = {agenda_ia.clave_equipo(n) for e in fijos for n in e["nombres"]}
+    for e in equipos:
+        e["nombres"] = [n for n in e["nombres"] if agenda_ia.clave_equipo(n) not in de_fijos]
+    equipos = [e for e in equipos if e["nombres"]]
     sin_escudo = cache.get("sin_escudo", {})
 
     def tiene(nombre: str) -> bool:

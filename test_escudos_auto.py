@@ -86,6 +86,14 @@ class Escudos(Base):
         self.assertEqual([e["nombres"][0] for e in lista], ["Al Ittihad"])
         self.assertFalse((self.salida / "escudos" / "auto_malo.png").exists())
 
+    def test_un_escudo_automatico_no_se_queda_con_el_nombre_de_uno_a_mano(self):
+        (self.salida / "escudos").mkdir()
+        (self.salida / "escudos" / "auto_aurora.png").write_bytes(png())
+        (self.salida / "escudos_auto.json").write_text(json.dumps({"equipos": [
+            {"nombres": ["Aurora", "Aurora Fútbol Club"], "archivo": "auto_aurora.png"}], "sin_escudo": {}}))
+        lista = self.correr([], Falso({}), [{"nombres": ["Aurora", "Club Aurora"], "url": "u"}])
+        self.assertEqual([e["nombres"] for e in lista], [["Aurora Fútbol Club"]])
+
     def test_los_escudos_a_mano_mandan(self):
         falso = Falso({})
         self.assertEqual(self.correr([partido("Bolívar")], falso, [{"nombres": ["Bolívar"], "url": "u"}]), [])

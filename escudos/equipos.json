@@ -108,5 +108,320 @@
       "San Antonio",
       "San Antonio Bulo Bulo"
     ]
+  },
+  {
+    "archivo": "auto_ac-milan.png",
+    "nombres": [
+      "AC Milan"
+    ]
+  },
+  {
+    "archivo": "auto_as-roma.png",
+    "nombres": [
+      "AS Roma"
+    ]
+  },
+  {
+    "archivo": "auto_atalanta-bc.png",
+    "nombres": [
+      "Atalanta",
+      "Atalanta BC"
+    ]
+  },
+  {
+    "archivo": "auto_athletic-bilbao.png",
+    "nombres": [
+      "Athletic Club",
+      "Athletic Bilbao"
+    ]
+  },
+  {
+    "archivo": "auto_atletico-de-madrid.png",
+    "nombres": [
+      "Atlético de Madrid",
+      "Club Atlético de Madrid"
+    ]
+  },
+  {
+    "archivo": "auto_barcelona.png",
+    "nombres": [
+      "Barcelona",
+      "FC Barcelona"
+    ]
+  },
+  {
+    "archivo": "auto_bayer-04-leverkusen.png",
+    "nombres": [
+      "Bayer Leverkusen",
+      "Bayer 04 Leverkusen"
+    ]
+  },
+  {
+    "archivo": "auto_sport-lisboa-e-benfica.png",
+    "nombres": [
+      "Benfica",
+      "Sport Lisboa e Benfica"
+    ]
+  },
+  {
+    "archivo": "auto_real-betis.png",
+    "nombres": [
+      "Betis",
+      "Real Betis"
+    ]
+  },
+  {
+    "archivo": "auto_atletico-boca-juniors.png",
+    "nombres": [
+      "Boca Juniors",
+      "Club Atlético Boca Juniors"
+    ]
+  },
+  {
+    "archivo": "auto_borussia-dortmund.png",
+    "nombres": [
+      "Borussia Dortmund"
+    ]
+  },
+  {
+    "archivo": "auto_brentford.png",
+    "nombres": [
+      "Brentford",
+      "Brentford F.C."
+    ]
+  },
+  {
+    "archivo": "auto_asociacion-civil-deportivo-mineros-de-guayana.png",
+    "nombres": [
+      "CD Mineros",
+      "Asociación Civil Club Deportivo Mineros de Guayana"
+    ]
+  },
+  {
+    "archivo": "auto_ce-europa.png",
+    "nombres": [
+      "CE Europa"
+    ]
+  },
+  {
+    "archivo": "auto_cagliari-calcio.png",
+    "nombres": [
+      "Cagliari",
+      "Cagliari Calcio"
+    ]
+  },
+  {
+    "archivo": "auto_chelsea.png",
+    "nombres": [
+      "Chelsea",
+      "Chelsea F.C."
+    ]
+  },
+  {
+    "archivo": "auto_como-1907.png",
+    "nombres": [
+      "Como",
+      "Como 1907"
+    ]
+  },
+  {
+    "archivo": "auto_coventry-city.png",
+    "nombres": [
+      "Coventry City",
+      "Coventry City F.C."
+    ]
+  },
+  {
+    "archivo": "auto_crystal-palace.png",
+    "nombres": [
+      "Crystal Palace",
+      "Crystal Palace F.C."
+    ]
+  },
+  {
+    "archivo": "auto_elche.png",
+    "nombres": [
+      "Elche FC",
+      "Elche CF"
+    ]
+  },
+  {
+    "archivo": "auto_rcd-espanyol.png",
+    "nombres": [
+      "Espanyol",
+      "RCD Espanyol"
+    ]
+  },
+  {
+    "archivo": "auto_estudiantes-de-la-plata.png",
+    "nombres": [
+      "Estudiantes de La Plata",
+      "Club Estudiantes de La Plata"
+    ]
+  },
+  {
+    "archivo": "auto_extremadura-ud.png",
+    "nombres": [
+      "Extremadura UD"
+    ]
+  },
+  {
+    "archivo": "auto_famalicao.png",
+    "nombres": [
+      "Famalicão",
+      "F.C. Famalicão"
+    ]
+  },
+  {
+    "archivo": "auto_fulham.png",
+    "nombres": [
+      "Fulham",
+      "Fulham F.C."
+    ]
+  },
+  {
+    "archivo": "auto_getafe.png",
+    "nombres": [
+      "Getafe",
+      "Getafe CF"
+    ]
+  },
+  {
+    "archivo": "auto_de-gimnasia-y-esgrima-la-plata.png",
+    "nombres": [
+      "Gimnasia y Esgrima",
+      "Club de Gimnasia y Esgrima La Plata"
+    ]
+  },
+  {
+    "archivo": "auto_girona.png",
+    "nombres": [
+      "Girona",
+      "Girona FC"
+    ]
+  },
+  {
+    "archivo": "auto_sd-huesca.png",
+    "nombres": [
+      "Huesca",
+      "SD Huesca"
+    ]
+  },
+  {
+    "archivo": "auto_san-juan.png",
+    "nombres": [
+      "I.N. San Juan FC",
+      "San Juan FC"
+    ]
+  },
+  {
+    "archivo": "auto_inter-milan.png",
+    "nombres": [
+      "Inter",
+      "Inter Milan"
+    ]
+  },
+  {
+    "archivo": "auto_ipswich-town.png",
+    "nombres": [
+      "Ipswich Town",
+      "Ipswich Town F.C."
+    ]
+  },
+  {
+    "archivo": "auto_juventus-de-turin.png",
+    "nombres": [
+      "Juventus",
+      "Juventus de Turín"
+    ]
+  },
+  {
+    "archivo": "auto_us-lecce.png",
+    "nombres": [
+      "Lecce",
+      "US Lecce"
+    ]
+  },
+  {
+    "archivo": "auto_liverpool.png",
+    "nombres": [
+      "Liverpool",
+      "Liverpool F.C."
+    ]
+  },
+  {
+    "archivo": "auto_olympique-lyonnais.png",
+    "nombres": [
+      "Lyon",
+      "Olympique Lyonnais"
+    ]
+  },
+  {
+    "archivo": "auto_associazione-calcio-monza.png",
+    "nombres": [
+      "Monza",
+      "Associazione Calcio Monza"
+    ]
+  },
+  {
+    "archivo": "auto_numancia.png",
+    "nombres": [
+      "Numancia",
+      "CD Numancia"
+    ]
+  },
+  {
+    "archivo": "auto_associacao-atletica-das-palmeiras.png",
+    "nombres": [
+      "Palmeiras",
+      "Associação Atlética das Palmeiras"
+    ]
+  },
+  {
+    "archivo": "auto_atletico-platense.png",
+    "nombres": [
+      "Platense",
+      "Club Atlético Platense"
+    ]
+  },
+  {
+    "archivo": "auto_rayo-vallecano.png",
+    "nombres": [
+      "Rayo",
+      "Rayo Vallecano"
+    ]
+  },
+  {
+    "archivo": "auto_real-sociedad.png",
+    "nombres": [
+      "Real Sociedad"
+    ]
+  },
+  {
+    "archivo": "auto_sevilla.png",
+    "nombres": [
+      "Sevilla",
+      "Sevilla FC"
+    ]
+  },
+  {
+    "archivo": "auto_sunderland-afc.png",
+    "nombres": [
+      "Sunderland",
+      "Sunderland A.F.C."
+    ]
+  },
+  {
+    "archivo": "auto_trabzonspor.png",
+    "nombres": [
+      "Trabzonspor"
+    ]
+  },
+  {
+    "archivo": "auto_deportivo-jorge-wilstermann.png",
+    "nombres": [
+      "Wilstermann",
+      "Club Deportivo Jorge Wilstermann"
+    ]
   }
 ]

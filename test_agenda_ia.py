@@ -105,7 +105,36 @@ class Afiches(Base):
         por_titulo = {e["titulo"]: e for e in ia.eventos_del_feed([p])}
         self.assertEqual((por_titulo["Bolívar vs Always Ready"]["senal"], por_titulo["Bolívar vs Always Ready"]["canal"]),
                          ("ESPN2", "61"))
-        self.assertEqual(por_titulo["Chelsea vs Crystal Palace"]["canal"], "")
+        # "ESPN2" no es el canal 2; el número sale de la leyenda: otro evento ya dice que ESPN2 es el 61.
+        self.assertEqual(por_titulo["Chelsea vs Crystal Palace"]["canal"], "61")
+
+    def test_la_leyenda_completa_la_senal_o_el_canal_que_falta(self):
+        p = self.pub()
+        p["imagenes"][0]["ia_eventos"] = [
+            {**evento(), "senal": "ESPN3", "canal": "62"},
+            {**evento(local="Liverpool", visitante="Sunderland"), "senal": "ESPN 3"},
+            {**evento(local="Aurora", visitante="Blooming"), "canal": "62"},
+            {**evento(local="Tottenham", visitante="Fulham"), "senal": "ESPN9"},   # señal que nadie numeró: no se adivina
+        ]
+        por_titulo = {e["titulo"]: e for e in ia.eventos_del_feed([p])}
+        self.assertEqual(por_titulo["Liverpool vs Sunderland"]["canal"], "62")
+        self.assertEqual(por_titulo["Aurora vs Blooming"]["senal"], "ESPN3")
+        self.assertEqual(por_titulo["Tottenham vs Fulham"]["canal"], "")
+
+    def test_si_la_hora_se_mueve_se_conserva_el_canal_del_anuncio_anterior(self):
+        viejo = self.pub(id="viejo", dia=26, hora=1)
+        viejo["imagenes"][0]["ia_eventos"] = [{**evento(hora="15:20"), "senal": "ESPN3", "canal": "62"}]
+        nuevo = self.pub(id="nuevo", dia=27, hora=1)
+        nuevo["imagenes"][0]["ia_eventos"] = [evento(hora="15:30")]   # el afiche nuevo no dice por dónde
+        [e] = ia.eventos_del_feed([viejo, nuevo])
+        self.assertEqual((e["hora_anterior"], e["senal"], e["canal"]), ("15:20", "ESPN3", "62"))
+
+    def test_el_mismo_partido_en_dos_afiches_junta_su_canal(self):
+        a, b = self.pub(id="a", dia=26), self.pub(id="b", dia=27)
+        a["imagenes"][0]["ia_eventos"] = [{**evento(), "senal": "ESPN2", "canal": "61"}]
+        b["imagenes"][0]["ia_eventos"] = [evento()]
+        [e] = ia.eventos_del_feed([a, b])
+        self.assertEqual((e["senal"], e["canal"]), ("ESPN2", "61"))
 
     def test_los_afiches_leidos_con_version_vieja_se_leen_otra_vez(self):
         p = self.pub(texto="Premier League por ESPN2 y ESPN3")

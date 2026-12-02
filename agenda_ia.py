@@ -410,6 +410,7 @@ def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torne
             unicos.append(e)
         else:
             fusionar(previo, e)
+    completar_senales(unicos)
     canon, torneos = canon or {}, torneos or {}
     for e in unicos:
         e["competencia"] = torneos.get(e["competencia"], e["competencia"])
@@ -712,8 +713,47 @@ def aplicar_cambios_de_hora(eventos: list[dict]) -> list[dict]:
                 continue
             nuevo, viejo = (a, b) if a["publicado_unix"] > b["publicado_unix"] else (b, a)
             nuevo["hora_cambiada"], nuevo["hora_anterior"] = True, viejo["fecha"][11:16]
+            # El anuncio nuevo puede no decir por dónde se ve: se conserva lo que decía el anterior.
+            _heredar_senal(nuevo, viejo)
+            for campo in ("competencia", "estadio"):
+                nuevo[campo] = nuevo.get(campo) or viejo.get(campo, "")
             viejos.add(id(viejo))
     return [e for e in eventos if id(e) not in viejos]
+
+
+def _clave_senal(senal: str) -> str:
+    return re.sub(r"\s+", "", senal or "").upper()
+
+
+def _heredar_senal(destino: dict, origen: dict):
+    """Pasa la señal y el canal de `origen` a `destino` sin mezclar los de dos afiches distintos."""
+    if not (destino.get("canal") or destino.get("senal")):
+        destino["canal"], destino["senal"] = origen.get("canal", ""), origen.get("senal", "")
+    elif _clave_senal(destino.get("senal", "")) == _clave_senal(origen.get("senal", "")):
+        destino["canal"] = destino.get("canal") or origen.get("canal", "")
+
+
+def completar_senales(eventos: list[dict]):
+    """Con la leyenda de los afiches ("ESPN2 = canal 61") se completa lo que otros no dicen.
+
+    Un evento con señal y sin número toma el número que esa señal tiene en otros eventos, y al revés.
+    Solo si la correspondencia es única: si una señal figura con dos números, no se adivina.
+    """
+    de_senal: dict[str, set] = {}
+    de_canal: dict[str, set] = {}
+    for e in eventos:
+        if e.get("senal") and e.get("canal"):
+            de_senal.setdefault(_clave_senal(e["senal"]), set()).add(e["canal"])
+            de_canal.setdefault(e["canal"], set()).add(e["senal"])
+    for e in eventos:
+        if e.get("senal") and not e.get("canal"):
+            numeros = de_senal.get(_clave_senal(e["senal"]), set())
+            if len(numeros) == 1:
+                e["canal"] = next(iter(numeros))
+        elif e.get("canal") and not e.get("senal"):
+            nombres = de_canal.get(e["canal"], set())
+            if len({_clave_senal(n) for n in nombres}) == 1:
+                e["senal"] = next(iter(nombres))
 
 
 def mismo_equipo(a: str, b: str) -> bool:
@@ -745,7 +785,8 @@ def fusionar(previo: dict, otro: dict):
         previo["titulo"] = f"{previo['local']} vs {previo['visitante']}"
     if otro["estado"] == "finalizado" and previo["estado"] != "finalizado" and previo["local"]:
         _poner_resultado(previo, otro)
-    for campo in ("canal", "competencia", "estadio", "categoria"):
+    _heredar_senal(previo, otro)
+    for campo in ("competencia", "estadio", "categoria"):
         previo[campo] = previo[campo] or otro[campo]
 
 

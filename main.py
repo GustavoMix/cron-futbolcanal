@@ -367,6 +367,7 @@ def main() -> int:
     eventos = agenda_ia.conservar_eventos(eventos, feed.get("eventos"), time.time())
     tablas = agenda_ia.tablas_del_feed(publicaciones, canon, torneos_canon)
     goleadores = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon)
+    asistentes = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon, "asistentes")
     escudos = agenda_ia.publicar_escudos(salida, URL_BASE)
     try:  # un fallo aquí nunca debe impedir publicar las noticias
         escudos += escudos_auto.completar(salida, URL_BASE, eventos, escudos, cfg)
@@ -390,6 +391,7 @@ def main() -> int:
         "torneos": torneos,
         "tablas": tablas,
         "goleadores": goleadores,
+        "asistentes": asistentes,
         "plan": plan,
     })
     guardar_json(salida / "estado.json", {"fotos_abiertas": sorted(abiertas, key=int)[-1000:]})

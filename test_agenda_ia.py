@@ -414,6 +414,19 @@ class Goleadores(Base):
         self.assertEqual(ia.tablas_del_feed([p]), [])
         self.assertEqual(ia.goleadores_del_feed([p])[0]["filas"][0]["jugador"], "Enrique Triverio")
 
+    def test_los_asistentes_van_aparte_de_los_goleadores(self):
+        p = self.pub()
+        p["imagenes"][0]["ia_tablas"] = [
+            {"tipo": "goleadores", "competencia": "Liga Boliviana", "grupo": "", "filas": self.TABLA},
+            {"tipo": "asistentes", "competencia": "Liga Boliviana", "grupo": "", "filas": self.TABLA[::-1]}]
+        [g] = ia.goleadores_del_feed([p])
+        [a] = ia.goleadores_del_feed([p], tipo="asistentes")
+        self.assertEqual(len(g["filas"]), 3)
+        self.assertEqual(len(a["filas"]), 3)
+        self.assertEqual(a["filas"][0]["asistencias"], 19)
+        self.assertNotIn("goles", a["filas"][0])
+        self.assertEqual(ia.tablas_del_feed([p]), [])
+
     def test_se_vuelve_a_leer_una_vez_lo_que_hablaba_de_goleadores(self):
         p = self.pub(texto="Tabla de goleadores", dia=25)
         p["imagenes"][0].update(ia_eventos=[], ia_version=3)

@@ -395,6 +395,9 @@ def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torne
                     return str(e.get(clave) or "").strip()
                 try:
                     hora = dato("hora")
+                    # "00:00" es lo que pone la IA cuando el afiche no dice la hora: queda por confirmar.
+                    if re.fullmatch(r"0?0:00", hora):
+                        hora = ""
                     fecha = fecha_iso(dato("fecha"), publicado)
                     # Sin hora se guarda al comienzo del día y marcada como no confirmada.
                     inicio = datetime.strptime(f"{fecha} {hora or '00:00'}", "%Y-%m-%d %H:%M").replace(tzinfo=TZ_BO)
@@ -830,10 +833,17 @@ def completar_senales(eventos: list[dict]):
                 e["senal"] = next(iter(nombres))
 
 
+CIUDADES = {"cbba": "cochabamba", "cba": "cochabamba", "scz": "santa cruz", "sc": "santa cruz",
+            "lp": "la paz", "lpz": "la paz", "tja": "tarija", "pts": "potosi", "chuq": "chuquisaca"}
+
+
 def mismo_equipo(a: str, b: str) -> bool:
     """"R.Vallecano" y "Rayo Vallecano", o "ATL. Madrid" y "Atlético de Madrid", son el mismo."""
+    # "La Salle Cbba" y "La Salle (Cochabamba)": la ciudad abreviada vale por la ciudad.
+    a = " ".join(CIUDADES.get(x, x) for x in clave_equipo(a).split())
+    b = " ".join(CIUDADES.get(x, x) for x in clave_equipo(b).split())
     # "O. Petrolero" y "Oriente Petrolero": una inicial vale por la palabra que empieza con ella.
-    pa, pb = clave_equipo(a).split(), clave_equipo(b).split()
+    pa, pb = a.split(), b.split()
     if len(pa) == len(pb) > 1 and any(len(x) == 1 or len(y) == 1 for x, y in zip(pa, pb)) and all(
             x == y or ((len(x) == 1 or len(y) == 1) and x[0] == y[0]) for x, y in zip(pa, pb)):
         return True

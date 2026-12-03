@@ -411,6 +411,17 @@ class Confusiones(Base):
         self.assertTrue(ia.mismo_equipo("O. Petrolero", "Oriente Petrolero"))
         self.assertFalse(ia.mismo_equipo("R. Potosí", "Nacional Potosí"))
 
+    def test_la_ciudad_abreviada_vale_por_la_ciudad(self):
+        self.assertTrue(ia.mismo_equipo("La Salle Cbba", "La Salle (Cochabamba)"))
+        self.assertTrue(ia.mismo_equipo("La Salle (Tarija)", "La Salle Tarija"))
+        self.assertFalse(ia.mismo_equipo("La Salle Cbba", "La Salle (Tarija)"))
+
+    def test_las_00_00_son_hora_por_confirmar(self):
+        p = self.pub()
+        p["imagenes"][0]["ia_eventos"] = [evento(fecha="2026-11-29", hora="00:00")]
+        [e] = ia.eventos_del_feed([p])
+        self.assertFalse(e["hora_confirmada"])
+
     def test_una_serie_de_basquet_en_dias_seguidos_se_conserva(self):
         a, b = self.pub(id="a", dia=26), self.pub(id="b", dia=27)
         a["imagenes"][0]["ia_eventos"] = [evento(local="San José", visitante="Los Amigos", fecha="2026-11-28",

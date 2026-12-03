@@ -351,12 +351,12 @@ class Nombres(Base):
     def test_un_solo_nombre_por_equipo(self):
         a, b, c = self.pub(id="a"), self.pub(id="b"), self.pub(id="c")
         a["imagenes"][0]["ia_eventos"] = [evento(local="Betis", visitante="Rayo Vallecano")]
-        b["imagenes"][0]["ia_eventos"] = [evento(local="Betis", visitante="R.Vallecano", fecha="2026-11-30")]
+        b["imagenes"][0]["ia_eventos"] = [evento(local="Betis", visitante="R.Vallecano", fecha="2026-12-06")]
         c["imagenes"][0]["ia_eventos"] = [evento(local="Real Betis", visitante="Elche", fecha="2026-12-01")]
         canon = ia.canon_de([a, b, c])
         eventos = ia.eventos_del_feed([a, b, c], canon)
         self.assertEqual([e["titulo"] for e in eventos],
-                         ["Betis vs Rayo Vallecano", "Betis vs Rayo Vallecano", "Betis vs Elche"])
+                         ["Betis vs Rayo Vallecano", "Betis vs Elche", "Betis vs Rayo Vallecano"])
 
     def test_manda_el_nombre_de_la_lista_a_mano(self):
         p = self.pub()
@@ -395,6 +395,29 @@ class Confusiones(Base):
             evento(local="Bolívar", visitante="Always Ready", hora="09:00", competencia="Liga Nacional Sub-17")]
         self.assertEqual(len(ia.eventos_del_feed([pro, juvenil])), 2)
 
+
+    def test_un_afiche_con_el_dia_mal_escrito_no_duplica_el_partido(self):
+        # El fixture dice "Miércoles 3" (el miércoles es 2); otras dos publicaciones dicen el 2.
+        fixture, otra, hoy = self.pub(id="f", dia=26), self.pub(id="o", dia=26, hora=2), self.pub(id="h", dia=28)
+        fixture["imagenes"][0]["ia_eventos"] = [evento(local="Oriente Petrolero", visitante="Bolívar",
+                                                       fecha="2026-11-30", hora="20:30", categoria="futbol")]
+        for p in (otra, hoy):
+            p["imagenes"][0]["ia_eventos"] = [evento(local="Oriente Petrolero", visitante="Bolívar",
+                                                     fecha="2026-11-29", hora="20:30", categoria="futbol")]
+        [e] = ia.eventos_del_feed([fixture, otra, hoy])
+        self.assertEqual(e["fecha"], "2026-11-29T20:30-04:00")
+
+    def test_una_inicial_vale_por_la_palabra(self):
+        self.assertTrue(ia.mismo_equipo("O. Petrolero", "Oriente Petrolero"))
+        self.assertFalse(ia.mismo_equipo("R. Potosí", "Nacional Potosí"))
+
+    def test_una_serie_de_basquet_en_dias_seguidos_se_conserva(self):
+        a, b = self.pub(id="a", dia=26), self.pub(id="b", dia=27)
+        a["imagenes"][0]["ia_eventos"] = [evento(local="San José", visitante="Los Amigos", fecha="2026-11-28",
+                                                 hora="20:00", categoria="basquet")]
+        b["imagenes"][0]["ia_eventos"] = [evento(local="San José", visitante="Los Amigos", fecha="2026-11-29",
+                                                 hora="20:00", categoria="basquet")]
+        self.assertEqual(len(ia.eventos_del_feed([a, b])), 2)
 
 class Posiciones(Base):
     def test_trae_ganados_empatados_goles_y_diferencia(self):

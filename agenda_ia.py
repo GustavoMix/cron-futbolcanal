@@ -422,7 +422,7 @@ def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torne
                     **marcador(e),
                 })
     unicos: list[dict] = []
-    for e in aplicar_cambios_de_hora(completar_con_fixture(aplicar_resultados(lista), publicaciones)):
+    for e in aplicar_cambios_de_hora(unificar_dias(completar_con_fixture(aplicar_resultados(lista), publicaciones))):
         # El mismo partido anunciado en el texto, en el afiche o en dos páginas sale una vez.
         previo = next((u for u in unicos if mismo_partido(u, e)), None)
         if previo is None:
@@ -740,6 +740,38 @@ def aplicar_resultados(eventos: list[dict]) -> list[dict]:
     return otros
 
 
+def unificar_dias(eventos: list[dict], dias: int = 2) -> list[dict]:
+    """Un mismo partido de fútbol no se juega dos veces en dos días seguidos: queda un solo día.
+
+    Pasa cuando un afiche se equivoca ("Miércoles 3" cuando el miércoles es 2) y la IA toma el
+    número. Gana el día que tiene el resultado final; si no, el que dicen más publicaciones; y si
+    empatan, el del anuncio más nuevo. En básquet sí hay series en días seguidos: no se toca.
+    """
+    def futbol(e):
+        return e["local"] and e["hora_confirmada"] and (e.get("categoria") or "futbol") == "futbol"
+
+    candidatos = [e for e in eventos if futbol(e)]
+    descartados = set()
+    for a in candidatos:
+        if id(a) in descartados:
+            continue
+        grupo = [b for b in candidatos if id(b) not in descartados and _comparten_equipo(a, b)
+                 and abs(b["inicio_unix"] - a["inicio_unix"]) <= dias * 86400]
+        fechas = {e["fecha"][:10] for e in grupo}
+        if len(fechas) < 2:
+            continue
+
+        def peso(fecha):
+            del_dia = [e for e in grupo if e["fecha"][:10] == fecha]
+            return (any(e["estado"] == "finalizado" for e in del_dia),
+                    len({e["publicacion"] for e in del_dia}),
+                    max(e["publicado_unix"] for e in del_dia))
+
+        ganadora = max(fechas, key=peso)
+        descartados |= {id(e) for e in grupo if e["fecha"][:10] != ganadora}
+    return [e for e in eventos if id(e) not in descartados]
+
+
 def aplicar_cambios_de_hora(eventos: list[dict]) -> list[dict]:
     """Si un mismo partido aparece con dos horas el mismo día, vale la del anuncio más nuevo.
 
@@ -800,6 +832,11 @@ def completar_senales(eventos: list[dict]):
 
 def mismo_equipo(a: str, b: str) -> bool:
     """"R.Vallecano" y "Rayo Vallecano", o "ATL. Madrid" y "Atlético de Madrid", son el mismo."""
+    # "O. Petrolero" y "Oriente Petrolero": una inicial vale por la palabra que empieza con ella.
+    pa, pb = clave_equipo(a).split(), clave_equipo(b).split()
+    if len(pa) == len(pb) > 1 and any(len(x) == 1 or len(y) == 1 for x, y in zip(pa, pb)) and all(
+            x == y or ((len(x) == 1 or len(y) == 1) and x[0] == y[0]) for x, y in zip(pa, pb)):
+        return True
     a, b = clave_equipo(a).replace(" ", ""), clave_equipo(b).replace(" ", "")
     if not a or not b:
         return False

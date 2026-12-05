@@ -1,0 +1,63 @@
+{
+ "torneos": [
+  {
+   "nombres": [
+    "AFC Champions League",
+    "AFC Champions League Elite"
+   ],
+   "archivo": "torneo_afc-champions-league-elite.png"
+  },
+  {
+   "nombres": [
+    "Bundesliga"
+   ],
+   "archivo": "torneo_bundesliga.png"
+  },
+  {
+   "nombres": [
+    "Copa Paceña",
+    "Copa Bolivia 2026"
+   ],
+   "archivo": "torneo_copa-bolivia-2026.png"
+  },
+  {
+   "nombres": [
+    "Copa Libertadores",
+    "Copa Libertadores de América"
+   ],
+   "archivo": "torneo_copa-libertadores-de-america.png"
+  },
+  {
+   "nombres": [
+    "Copa Simón Bolívar"
+   ],
+   "archivo": "torneo_copa-simon-bolivar.png"
+  },
+  {
+   "nombres": [
+    "Copa Argentina",
+    "Copa Argentina (fútbol)"
+   ],
+   "archivo": "torneo_copa-argentina-futbol.png"
+  },
+  {
+   "nombres": [
+    "Copa Italia"
+   ],
+   "archivo": "torneo_copa-italia.png"
+  },
+  {
+   "nombres": [
+    "Copa del Rey"
+   ],
+   "archivo": "torneo_copa-del-rey.png"
+  }
+ ],
+ "sin_logo": {
+  "afc liga de campeones elite": "2026-11-29T13:59:50-04:00",
+  "asociacion de futbol cochabamba": "2026-11-29T15:31:48-04:00",
+  "afc": "2026-11-30T00:11:48-04:00",
+  "amistoso internacional femenina": "2026-12-01T22:08:50-04:00",
+  "copa de alemania": "2026-12-02T14:33:54-04:00"
+ }
+}

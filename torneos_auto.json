@@ -1,0 +1,134 @@
+{
+ "torneos": [
+  {
+   "nombres": [
+    "AFC Champions League",
+    "AFC Champions League Elite"
+   ],
+   "archivo": "torneo_afc-champions-league-elite.png"
+  },
+  {
+   "nombres": [
+    "Bundesliga"
+   ],
+   "archivo": "torneo_bundesliga.png"
+  },
+  {
+   "nombres": [
+    "Copa Paceña",
+    "Copa Bolivia 2026"
+   ],
+   "archivo": "torneo_copa-bolivia-2026.png"
+  },
+  {
+   "nombres": [
+    "Copa Libertadores",
+    "Copa Libertadores de América"
+   ],
+   "archivo": "torneo_copa-libertadores-de-america.png"
+  },
+  {
+   "nombres": [
+    "Copa Simón Bolívar"
+   ],
+   "archivo": "torneo_copa-simon-bolivar.png"
+  },
+  {
+   "nombres": [
+    "Copa Argentina",
+    "Copa Argentina (fútbol)"
+   ],
+   "archivo": "torneo_copa-argentina-futbol.png"
+  },
+  {
+   "nombres": [
+    "Copa Italia"
+   ],
+   "archivo": "torneo_copa-italia.png"
+  },
+  {
+   "nombres": [
+    "Copa del Rey"
+   ],
+   "archivo": "torneo_copa-del-rey.png"
+  },
+  {
+   "nombres": [
+    "Copa Brasil",
+    "Copa de Brasil"
+   ],
+   "archivo": "torneo_copa-de-brasil.png"
+  },
+  {
+   "nombres": [
+    "Fórmula 1",
+    "Cadillac in Formula One"
+   ],
+   "archivo": "torneo_cadillac-in-formula-one.png"
+  },
+  {
+   "nombres": [
+    "LaLiga",
+    "La Liga"
+   ],
+   "archivo": "torneo_la-liga.png"
+  },
+  {
+   "nombres": [
+    "Liga Portugal",
+    "Segunda División de Portugal"
+   ],
+   "archivo": "torneo_segunda-division-de-portugal.png"
+  },
+  {
+   "nombres": [
+    "Ligue 1"
+   ],
+   "archivo": "torneo_ligue-1.png"
+  },
+  {
+   "nombres": [
+    "Premier League"
+   ],
+   "archivo": "torneo_premier-league.png"
+  },
+  {
+   "nombres": [
+    "Serie A",
+    "Campeonato Brasileño de Serie A"
+   ],
+   "archivo": "torneo_campeonato-brasileno-de-serie-a.png"
+  },
+  {
+   "nombres": [
+    "Copa Intercontinental"
+   ],
+   "archivo": "torneo_copa-intercontinental.png"
+  },
+  {
+   "nombres": [
+    "Europa League",
+    "UEFA Europa League"
+   ],
+   "archivo": "torneo_uefa-europa-league.png"
+  },
+  {
+   "nombres": [
+    "LIBOBASQUET",
+    "C.A. Nacional Potosí (basketball)"
+   ],
+   "archivo": "torneo_ca-nacional-potosi-basketball.png"
+  }
+ ],
+ "sin_logo": {
+  "afc liga de campeones elite": "2026-11-29T13:59:50-04:00",
+  "asociacion de futbol cochabamba": "2026-11-29T15:31:48-04:00",
+  "afc": "2026-11-30T00:11:48-04:00",
+  "amistoso internacional femenina": "2026-12-01T22:08:50-04:00",
+  "copa de alemania": "2026-12-02T14:33:54-04:00",
+  "euroleague": "2026-12-06T06:14:52-04:00",
+  "libo basquet": "2026-12-07T05:48:47-04:00",
+  "liga profesional de futbol boliviano": "2026-12-08T18:24:27-04:00",
+  "liga nacional sub 17": "2026-12-10T06:45:55-04:00"
+ }
+}

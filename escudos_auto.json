@@ -1,0 +1,590 @@
+{
+ "equipos": [
+  {
+   "nombres": [
+    "AEK Atenas",
+    "AEK Athens F.C."
+   ],
+   "archivo": "auto_aek-athens.png"
+  },
+  {
+   "nombres": [
+    "Al Ain",
+    "Al Ain FC"
+   ],
+   "archivo": "auto_al-ain.png"
+  },
+  {
+   "nombres": [
+    "Al Gharafa",
+    "Al-Gharafa SC"
+   ],
+   "archivo": "auto_al-gharafa-sc.png"
+  },
+  {
+   "nombres": [
+    "Al Ittihad",
+    "Al-Ittihad Jeddah Club"
+   ],
+   "archivo": "auto_al-ittihad-jeddah.png"
+  },
+  {
+   "nombres": [
+    "Al-Hilal",
+    "Al-Hilal Saudi Football Club"
+   ],
+   "archivo": "auto_al-hilal-saudi-football.png"
+  },
+  {
+   "nombres": [
+    "Alavés",
+    "Deportivo Alavés"
+   ],
+   "archivo": "auto_deportivo-alaves.png"
+  },
+  {
+   "nombres": [
+    "Ararat-Armenia",
+    "FC Ararat-Armenia"
+   ],
+   "archivo": "auto_ararat-armenia.png"
+  },
+  {
+   "nombres": [
+    "Arsenal",
+    "Arsenal Fútbol Club"
+   ],
+   "archivo": "auto_arsenal-futbol.png"
+  },
+  {
+   "nombres": [
+    "Al Qadsiah",
+    "Al Qadsiah FC"
+   ],
+   "archivo": "auto_al-qadsiah.png"
+  },
+  {
+   "nombres": [
+    "Al Shamal",
+    "Al-Shamal SC"
+   ],
+   "archivo": "auto_al-shamal-sc.png"
+  },
+  {
+   "nombres": [
+    "Aston Villa",
+    "Aston Villa F.C."
+   ],
+   "archivo": "auto_aston-villa.png"
+  },
+  {
+   "nombres": [
+    "Aurora Fútbol Club"
+   ],
+   "archivo": "auto_aurora-futbol.png"
+  },
+  {
+   "nombres": [
+    "Bayern Munich",
+    "FC Bayern Munich"
+   ],
+   "archivo": "auto_bayern-munich.png"
+  },
+  {
+   "nombres": [
+    "Bologna",
+    "Bologna Football Club 1909"
+   ],
+   "archivo": "auto_bologna-football-1909.png"
+  },
+  {
+   "nombres": [
+    "Bournemouth",
+    "AFC Bournemouth"
+   ],
+   "archivo": "auto_afc-bournemouth.png"
+  },
+  {
+   "nombres": [
+    "Celta de Vigo",
+    "RC Celta de Vigo"
+   ],
+   "archivo": "auto_rc-celta-de-vigo.png"
+  },
+  {
+   "nombres": [
+    "Cartagena",
+    "Cartagena Club de Fútbol"
+   ],
+   "archivo": "auto_cartagena-de-futbol.png"
+  },
+  {
+   "nombres": [
+    "Cremonese",
+    "US Cremonese"
+   ],
+   "archivo": "auto_us-cremonese.png"
+  },
+  {
+   "nombres": [
+    "Freiburg",
+    "SC Freiburg"
+   ],
+   "archivo": "auto_sc-freiburg.png"
+  },
+  {
+   "nombres": [
+    "Genoa",
+    "Genoa C.F.C. Primavera"
+   ],
+   "archivo": "auto_genoa-cfc-primavera.png"
+  },
+  {
+   "nombres": [
+    "Kaiserslautern",
+    "1. FC Kaiserslautern"
+   ],
+   "archivo": "auto_1-kaiserslautern.png"
+  },
+  {
+   "nombres": [
+    "Monaco",
+    "Fútbol en Mónaco"
+   ],
+   "archivo": "auto_futbol-en-monaco.png"
+  },
+  {
+   "nombres": [
+    "Atlético Paso",
+    "CD Atlético Paso"
+   ],
+   "archivo": "auto_atletico-paso.png"
+  },
+  {
+   "nombres": [
+    "Burgos",
+    "Burgos CF"
+   ],
+   "archivo": "auto_burgos.png"
+  },
+  {
+   "nombres": [
+    "Levante",
+    "Levante Fútbol Club"
+   ],
+   "archivo": "auto_levante-futbol.png"
+  },
+  {
+   "nombres": [
+    "Marítimo",
+    "C.S. Marítimo"
+   ],
+   "archivo": "auto_cs-maritimo.png"
+  },
+  {
+   "nombres": [
+    "Málaga CF",
+    "Málaga Club de Fútbol (femenino)"
+   ],
+   "archivo": "auto_malaga-de-futbol-femenino.png"
+  },
+  {
+   "nombres": [
+    "Osasuna",
+    "CA Osasuna"
+   ],
+   "archivo": "auto_ca-osasuna.png"
+  },
+  {
+   "nombres": [
+    "Paderborn",
+    "SC Paderborn 07"
+   ],
+   "archivo": "auto_sc-paderborn-07.png"
+  },
+  {
+   "nombres": [
+    "París Saint-Germain",
+    "Paris Saint-Germain FC"
+   ],
+   "archivo": "auto_paris-saint-germain.png"
+  },
+  {
+   "nombres": [
+    "RB Leipzig"
+   ],
+   "archivo": "auto_rb-leipzig.png"
+  },
+  {
+   "nombres": [
+    "Racing Club"
+   ],
+   "archivo": "auto_racing.png"
+  },
+  {
+   "nombres": [
+    "Real Jaén"
+   ],
+   "archivo": "auto_real-jaen.png"
+  },
+  {
+   "nombres": [
+    "Angers",
+    "Angers Sporting Club Ouest"
+   ],
+   "archivo": "auto_angers-sporting-ouest.png"
+  },
+  {
+   "nombres": [
+    "Augsburg",
+    "FC Augsburg"
+   ],
+   "archivo": "auto_augsburg.png"
+  },
+  {
+   "nombres": [
+    "Brighton & Hove Albion",
+    "Brighton & Hove Albion Women Football Club"
+   ],
+   "archivo": "auto_brighton-hove-albion-women-football.png"
+  },
+  {
+   "nombres": [
+    "Eintracht",
+    "Eintracht Frankfurt"
+   ],
+   "archivo": "auto_eintracht-frankfurt.png"
+  },
+  {
+   "nombres": [
+    "Frosinone",
+    "Frosinone Calcio"
+   ],
+   "archivo": "auto_frosinone-calcio.png"
+  },
+  {
+   "nombres": [
+    "Gladbach",
+    "SV Bergisch Gladbach 09"
+   ],
+   "archivo": "auto_sv-bergisch-gladbach-09.png"
+  },
+  {
+   "nombres": [
+    "Hoffenheim",
+    "TSG 1899 Hoffenheim"
+   ],
+   "archivo": "auto_tsg-1899-hoffenheim.png"
+  },
+  {
+   "nombres": [
+    "Hull City",
+    "Hull City A.F.C."
+   ],
+   "archivo": "auto_hull-city-afc.png"
+  },
+  {
+   "nombres": [
+    "Köln",
+    "1. FC Köln"
+   ],
+   "archivo": "auto_1-koln.png"
+  },
+  {
+   "nombres": [
+    "Leeds United",
+    "Leeds United F.C."
+   ],
+   "archivo": "auto_leeds-united.png"
+  },
+  {
+   "nombres": [
+    "Mainz",
+    "1. F.S.V. Mainz 05"
+   ],
+   "archivo": "auto_1-fsv-mainz-05.png"
+  },
+  {
+   "nombres": [
+    "Manchester United",
+    "Manchester United Women Football Club"
+   ],
+   "archivo": "auto_manchester-united-women-football.png"
+  },
+  {
+   "nombres": [
+    "Nottingham Forest",
+    "Nottingham Forest F.C."
+   ],
+   "archivo": "auto_nottingham-forest.png"
+  },
+  {
+   "nombres": [
+    "Real Madrid",
+    "Real Madrid CF"
+   ],
+   "archivo": "auto_real-madrid.png"
+  },
+  {
+   "nombres": [
+    "Real Zaragoza"
+   ],
+   "archivo": "auto_real-zaragoza.png"
+  },
+  {
+   "nombres": [
+    "Grêmio",
+    "Grêmio Barueri Futebol"
+   ],
+   "archivo": "auto_gremio-barueri-futebol.png"
+  },
+  {
+   "nombres": [
+    "Real Ávila",
+    "Real Ávila CF"
+   ],
+   "archivo": "auto_real-avila.png"
+  },
+  {
+   "nombres": [
+    "SD Amorebieta"
+   ],
+   "archivo": "auto_sd-amorebieta.png"
+  },
+  {
+   "nombres": [
+    "Sporting CP"
+   ],
+   "archivo": "auto_sporting-cp.png"
+  },
+  {
+   "nombres": [
+    "Tottenham",
+    "Tottenham Hotspur Football Club Women"
+   ],
+   "archivo": "auto_tottenham-hotspur-football-women.png"
+  },
+  {
+   "nombres": [
+    "Toulouse",
+    "Stadium de Toulouse"
+   ],
+   "archivo": "auto_stadium-de-toulouse.png"
+  },
+  {
+   "nombres": [
+    "Fiorentina",
+    "ACF Fiorentina Femminile"
+   ],
+   "archivo": "auto_acf-fiorentina-femminile.png"
+  },
+  {
+   "nombres": [
+    "Sassuolo",
+    "US Sassuolo Calcio"
+   ],
+   "archivo": "auto_us-sassuolo-calcio.png"
+  },
+  {
+   "nombres": [
+    "Union Berlin",
+    "F. C. Union Berlin"
+   ],
+   "archivo": "auto_f-c-union-berlin.png"
+  },
+  {
+   "nombres": [
+    "Valencia",
+    "Valencia CF"
+   ],
+   "archivo": "auto_valencia.png"
+  },
+  {
+   "nombres": [
+    "Venezia",
+    "Venezia FC"
+   ],
+   "archivo": "auto_venezia.png"
+  },
+  {
+   "nombres": [
+    "Villarreal",
+    "Villarreal CF"
+   ],
+   "archivo": "auto_villarreal.png"
+  },
+  {
+   "nombres": [
+    "Werder Bremen"
+   ],
+   "archivo": "auto_werder-bremen.png"
+  },
+  {
+   "nombres": [
+    "Bodo Glimt",
+    "FK Bodø/Glimt"
+   ],
+   "archivo": "auto_fk-bod-glimt.png"
+  },
+  {
+   "nombres": [
+    "Club Brugge",
+    "Club Brugge KV"
+   ],
+   "archivo": "auto_brugge-kv.png"
+  },
+  {
+   "nombres": [
+    "Fenerbahce",
+    "Fenerbahçe Spor Kulübü"
+   ],
+   "archivo": "auto_fenerbahce-spor-kulubu.png"
+  },
+  {
+   "nombres": [
+    "Feyenoord"
+   ],
+   "archivo": "auto_feyenoord.png"
+  },
+  {
+   "nombres": [
+    "Galatasaray",
+    "Galatasaray Spor Kulübü (fútbol)"
+   ],
+   "archivo": "auto_galatasaray-spor-kulubu-futbol.png"
+  },
+  {
+   "nombres": [
+    "LASK"
+   ],
+   "archivo": "auto_lask.png"
+  },
+  {
+   "nombres": [
+    "Lens",
+    "RC Lens"
+   ],
+   "archivo": "auto_rc-lens.png"
+  },
+  {
+   "nombres": [
+    "Lille",
+    "Lille OSC"
+   ],
+   "archivo": "auto_lille-osc.png"
+  },
+  {
+   "nombres": [
+    "Napoli",
+    "Società Sportiva Calcio Napoli"
+   ],
+   "archivo": "auto_societa-sportiva-calcio-napoli.png"
+  },
+  {
+   "nombres": [
+    "AZ Alkmaar"
+   ],
+   "archivo": "auto_az-alkmaar.png"
+  },
+  {
+   "nombres": [
+    "Beşiktaş",
+    "Beşiktaş Jimnastik Kulübü"
+   ],
+   "archivo": "auto_besiktas-jimnastik-kulubu.png"
+  },
+  {
+   "nombres": [
+    "Dinamo Zagreb"
+   ],
+   "archivo": "auto_dinamo-zagreb.png"
+  },
+  {
+   "nombres": [
+    "Deportivo de La Coruña",
+    "Deportivo de A Coruña"
+   ],
+   "archivo": "auto_deportivo-de-a-coruna.png"
+  },
+  {
+   "nombres": [
+    "Hapoel Beer Sheva",
+    "Hapoel Be'er Sheva F.C."
+   ],
+   "archivo": "auto_hapoel-be-er-sheva.png"
+  },
+  {
+   "nombres": [
+    "Jagiellonia",
+    "Jagiellonia Białystok"
+   ],
+   "archivo": "auto_jagiellonia-biaystok.png"
+  },
+  {
+   "nombres": [
+    "Lazio",
+    "Società Sportiva Lazio"
+   ],
+   "archivo": "auto_societa-sportiva-lazio.png"
+  },
+  {
+   "nombres": [
+    "Newcastle United",
+    "Newcastle United F.C."
+   ],
+   "archivo": "auto_newcastle-united.png"
+  },
+  {
+   "nombres": [
+    "OFI Creta",
+    "O.F.I. Creta F.C."
+   ],
+   "archivo": "auto_ofi-creta.png"
+  },
+  {
+   "nombres": [
+    "Olympique de Marseille",
+    "Olympique de Marsella"
+   ],
+   "archivo": "auto_olympique-de-marsella.png"
+  },
+  {
+   "nombres": [
+    "Porto",
+    "FC Porto"
+   ],
+   "archivo": "auto_porto.png"
+  },
+  {
+   "nombres": [
+    "Sabah FK",
+    "Sabah FK (Azerbaijan)"
+   ],
+   "archivo": "auto_sabah-fk-azerbaijan.png"
+  }
+ ],
+ "sin_escudo": {
+  "abb": "2026-11-28T06:11:06-04:00",
+  "athetic": "2026-11-29T15:05:15-04:00",
+  "academia mg": "2026-11-30T11:19:09-04:00",
+  "brasil sub 17": "2026-12-01T22:08:16-04:00",
+  "aremis": "2026-12-02T14:06:36-04:00",
+  "chile sub 17": "2026-12-02T14:06:36-04:00",
+  "croacia sub 17": "2026-12-02T14:33:24-04:00",
+  "goztepe": "2026-12-02T15:13:50-04:00",
+  "la salle cochabamba": "2026-12-02T15:20:37-04:00",
+  "la salle tarija": "2026-12-02T15:20:37-04:00",
+  "leyendas": "2026-12-02T15:20:37-04:00",
+  "los amigos": "2026-12-02T15:29:56-04:00",
+  "marruecos sub 17": "2026-12-02T15:29:56-04:00",
+  "mozambique sub 17": "2026-12-02T20:22:01-04:00",
+  "braun": "2026-12-03T08:38:55-04:00",
+  "can": "2026-12-03T08:38:55-04:00",
+  "la salle cbba": "2026-12-03T08:38:55-04:00",
+  "psg": "2026-12-04T17:43:10-04:00",
+  "napoles": "2026-12-06T06:14:14-04:00",
+  "sd coria": "2026-12-06T21:12:57-04:00",
+  "psv": "2026-12-10T06:45:22-04:00",
+  "rennes": "2026-12-12T07:32:42-04:00"
+ }
+}

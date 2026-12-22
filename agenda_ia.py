@@ -20,6 +20,8 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import programas
+
 RAIZ = Path(__file__).parent
 TZ_BO = timezone(timedelta(hours=-4))
 
@@ -27,7 +29,7 @@ URL_API = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODELO = "gemini-3.5-flash-lite"
 DIAS = 7
 DIAS_RELEER = 30       # hacia atrás se vuelven a leer las tablas y resultados ya analizados antes
-VERSION_IA = 8         # 2 = tablas y resultados; 3 = alineaciones; 4 = goleadores aparte; 5 = señal (ESPN2) y canal; 6 = asistentes aparte; 7 = club de cada goleador por su escudo; 8 = más columnas en posiciones
+VERSION_IA = 9         # 2 = tablas y resultados; 3 = alineaciones; 4 = goleadores aparte; 5 = señal (ESPN2) y canal; 6 = asistentes aparte; 7 = club de cada goleador por su escudo; 8 = más columnas en posiciones; 9 = partido, programa o votación, con tema y conductores
 MAXIMO_POR_CORRIDA = 20
 PAUSA_SEG = 7          # el plan gratuito limita los pedidos por minuto
 FALLOS_SEGUIDOS = 3
@@ -50,6 +52,7 @@ RELEER = {  # versión desde la cual ya se entendía: qué textos hacen volver a
     6: re.compile(r"asistent|asistencias", re.I),                          # tablas de máximos asistentes
     7: re.compile(r"goleador|artiller|m[aá]ximos? (?:anotador|asistent)|asistencias", re.I),   # el club se lee por el escudo
     8: re.compile(r"tabla de posiciones|posiciones|clasificaci", re.I),                          # ganados, empatados, goles...
+    9: re.compile(r"gal[aá]cticos|deporteros", re.I),                       # de qué trata el programa y quién lo conduce
 }
 GOLEADORES = RELEER[4]
 ASISTENTES = RELEER[6]
@@ -71,6 +74,10 @@ def _jugador() -> dict:
 
 ESQUEMA = _objeto({
     "eventos": {"type": "array", "items": _objeto({
+        "tipo": {"type": "string", "description": "partido, programa (algo que se emite y no se juega) o votacion (el público elige un gol, un jugador...)"},
+        "programa": {"type": "string", "description": "Solo si tipo es programa: su nombre (ej. Galácticos, Deporteros); si no, vacío"},
+        "descripcion": {"type": "string", "description": "Solo si tipo es programa: en una frase corta, qué se verá según el anuncio; si no, vacío"},
+        "conductores": {"type": "string", "description": "Conductores, panelistas o invitados que nombra el anuncio, separados por coma, o vacío"},
         "fecha": {"type": "string", "description": "AAAA-MM-DD"},
         "hora": {"type": "string", "description": "HH:MM en 24 horas, hora de Bolivia; vacío si el anuncio no dice la hora"},
         "local": {"type": "string", "description": "Primer equipo, o vacío si no es un partido"},
@@ -131,7 +138,12 @@ En "eventos", anota cada partido o programa que {anuncio} anuncie con un día:
 - Si el día no se puede saber con seguridad, omite el evento. Si el día está claro pero no
   se dice la hora, deja "hora" vacía; nunca la inventes.
 - Un programa que comenta o analiza un partido no es el partido: deja "local" y "visitante"
-  vacíos y pon en "titulo" el programa y de qué habla ("Galácticos: Bolívar vs Always Ready").
+  vacíos, "tipo" en "programa" y pon en "titulo" el programa y de qué habla ("Galácticos:
+  Bolívar vs Always Ready"). Aunque el anuncio destaque un partido, la hora que da el texto
+  "en GALÁCTICOS, domingo 22:00" es la del programa.
+- Una votación del público (el mejor gol, "Qué Golazo", "vota por tu favorito") no es un partido
+  aunque enfrente a dos equipos: "tipo" en "votacion" y la fecha en que cierra la votación.
+- Un clip o un resumen de algo que ya se emitió, y las declaraciones, no son eventos: omítelos.
 - Si hay varias zonas horarias, usa la de Bolivia.
 - En un calendario con muchos partidos, anota todas las filas, una por una, revisando la fecha,
   la hora y el canal de cada fila. Una fecha escrita una sola vez vale para las filas que
@@ -384,8 +396,15 @@ def marcador(e: dict) -> dict:
     return {"estado": "programado", "marcador_local": None, "marcador_visitante": None}
 
 
+def simple_tipo(texto: str) -> str:
+    """El tipo que dijo la IA, sin acentos; vacío si no es ninguno de los conocidos."""
+    t = programas.simple(texto).strip()
+    return t if t in ("partido", "programa", "votacion") else ""
+
+
 def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torneos: dict | None = None) -> list[dict]:
     """Lista de eventos que lee la aplicación, solo con fechas y horas válidas."""
+    canon, torneos = canon or {}, torneos or {}
     lista = []
     for p in publicaciones:
         publicado = datetime.fromtimestamp(p["fecha_unix"], TZ_BO)
@@ -405,25 +424,30 @@ def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torne
                     continue
                 if not -1 <= (inicio.date() - publicado.date()).days <= 45:
                     continue
-                local, visitante = dato("local"), dato("visitante")
+                # El nombre oficial desde el principio: así se reconoce que dos afiches hablan del mismo partido.
+                local, visitante = (canon.get(n, n) for n in (dato("local"), dato("visitante")))
                 titulo = f"{local} vs {visitante}" if local and visitante else dato("titulo")
                 if not titulo:
                     continue
                 # "ESPN2" no es el canal 2: un número pegado a letras es parte del nombre de la señal.
                 canal = re.search(r"(?<![A-Za-z])\d{1,3}", dato("canal"))
-                lista.append({
+                nuevo = programas.clasificar({
                     "publicacion": p["id"], "fuente": p["fuente"], "inicio_unix": int(inicio.timestamp()),
                     "fecha": inicio.isoformat(timespec="minutes"), "hora_confirmada": bool(hora),
-                    # "partido" tiene dos equipos; lo demás (programas, anuncios) es "programa".
-                    "tipo": "partido" if local and visitante else "programa",
+                    # Lo que dijo la IA es una pista: `programas.clasificar` pone el "tipo" definitivo.
+                    "tipo_ia": simple_tipo(dato("tipo")), "programa_ia": dato("programa")[:40],
                     "titulo": titulo,
                     "local": local if visitante else "", "visitante": visitante if local else "",
                     "competencia": dato("competencia"), "canal": canal.group() if canal else "",
                     "senal": dato("senal")[:30],
                     "categoria": dato("categoria").lower(), "estadio": dato("estadio"),
                     "publicado_unix": p["fecha_unix"],
+                    **({"descripcion": dato("descripcion")[:200]} if dato("descripcion") else {}),
+                    **({"conductores": dato("conductores")[:120]} if dato("conductores") else {}),
                     **marcador(e),
-                })
+                }, p)
+                if nuevo:
+                    lista.append({k: v for k, v in nuevo.items() if k not in ("tipo_ia", "programa_ia")})
     unicos: list[dict] = []
     for e in aplicar_cambios_de_hora(unificar_dias(completar_con_fixture(aplicar_resultados(lista), publicaciones))):
         # El mismo partido anunciado en el texto, en el afiche o en dos páginas sale una vez.
@@ -433,7 +457,7 @@ def eventos_del_feed(publicaciones: list[dict], canon: dict | None = None, torne
         else:
             fusionar(previo, e)
     completar_senales(unicos)
-    canon, torneos = canon or {}, torneos or {}
+    unicos = programas.unir(unicos)
     for e in unicos:
         e["competencia"] = torneos.get(e["competencia"], e["competencia"])
         for lado in ("local", "visitante"):
@@ -481,7 +505,7 @@ def adjuntar_alineaciones(eventos: list[dict], publicaciones: list[dict], canon:
             partido = {"publicacion": p["id"], "fuente": p["fuente"], "inicio_unix": int(inicio.timestamp()),
                        "fecha": inicio.isoformat(timespec="minutes"), "hora_confirmada": False,
                        "titulo": f"{a['local']} vs {a['visitante']}", "local": a["local"], "visitante": a["visitante"],
-                       "competencia": "", "canal": "", "categoria": "futbol", "estadio": "", "publicado_unix": p["fecha_unix"],
+                       "tipo": "partido", "competencia": "", "canal": "", "senal": "", "categoria": "futbol", "estadio": "", "publicado_unix": p["fecha_unix"],
                        "estado": "programado", "marcador_local": None, "marcador_visitante": None}
             eventos.append(partido)
         if not (mismo_equipo(partido["local"], a["local"]) or mismo_equipo(partido["visitante"], a["visitante"])):
@@ -499,6 +523,10 @@ def _reemplaza(nuevo: dict, viejo: dict) -> bool:
     if nuevo["local"] and viejo.get("local"):
         return (_comparten_equipo(nuevo, viejo) and abs(nuevo["inicio_unix"] - viejo["inicio_unix"]) <= 7 * 86400
                 and nuevo.get("publicado_unix", 0) >= viejo.get("publicado_unix", 0))
+    if nuevo.get("programa") and nuevo["programa"] == viejo.get("programa"):
+        # La misma emisión: mismo día y misma hora, o uno de los dos no la decía.
+        return nuevo["fecha"][:10] == viejo["fecha"][:10] and (
+            nuevo["inicio_unix"] == viejo["inicio_unix"] or not (nuevo["hora_confirmada"] and viejo["hora_confirmada"]))
     if nuevo["inicio_unix"] != viejo["inicio_unix"]:
         return False
     a, b = clave_equipo(nuevo["titulo"]), clave_equipo(viejo["titulo"])
@@ -727,19 +755,53 @@ def _poner_resultado(destino: dict, final: dict):
     destino["titulo"] = f"{destino['local']} vs {destino['visitante']}"
 
 
+MINUTOS_FINAL = 100          # dos tiempos y el descanso; antes de eso un "final" es un marcador parcial
+MINUTOS_FINAL_JUVENIL = 75   # los juveniles juegan tiempos más cortos
+
+
+def _ya_pudo_terminar(final: dict, partido: dict) -> bool:
+    minutos = MINUTOS_FINAL_JUVENIL if JUVENIL.search(f"{partido['competencia']} {final['competencia']}") else MINUTOS_FINAL
+    return final["publicado_unix"] >= partido["inicio_unix"] + minutos * 60
+
+
+def _mejor_resultado(finales: list[dict]) -> dict:
+    """Entre varios resultados del mismo partido: el que dicen más publicaciones y, si empatan, el más nuevo.
+
+    Los demás suelen ser marcadores parciales o el global de una serie.
+    """
+    def al_derecho(f):
+        derecho = mismo_equipo(f["local"], finales[0]["local"]) or mismo_equipo(f["visitante"], finales[0]["visitante"])
+        goles = (f["marcador_local"], f["marcador_visitante"])
+        return goles if derecho else goles[::-1]
+
+    votos: dict[tuple, set] = {}
+    for f in finales:
+        votos.setdefault(al_derecho(f), set()).add(f["publicacion"])
+    return max(finales, key=lambda f: (len(votos[al_derecho(f)]), f["publicado_unix"]))
+
+
 def aplicar_resultados(eventos: list[dict]) -> list[dict]:
     """El resultado final se une al partido anunciado ese día; sin partido, queda como evento."""
     finales = [e for e in eventos if e["estado"] == "finalizado" and e["local"]]
     otros = [e for e in eventos if e["estado"] != "finalizado" or not e["local"]]
-    for final in finales:
-        # Un resultado no puede ser de un partido que todavía no empezó cuando se publicó.
-        partido = next((o for o in otros if o["fecha"][:10] == final["fecha"][:10]
-                        and o["hora_confirmada"] and final["publicado_unix"] >= o["inicio_unix"]
-                        and _comparten_equipo(o, final)), None)
-        if partido:
-            _poner_resultado(partido, final)
-        else:
-            otros.append(final)
+    while finales:
+        grupo = [f for f in finales if f is finales[0]
+                 or (f["fecha"][:10] == finales[0]["fecha"][:10] and _comparten_equipo(f, finales[0]))]
+        finales = [f for f in finales if not any(f is g for g in grupo)]
+        # Todos los anuncios de ese partido con hora: el mismo partido puede venir en varios afiches.
+        partidos = [o for o in otros if o["fecha"][:10] == grupo[0]["fecha"][:10]
+                    and o["hora_confirmada"] and _comparten_equipo(o, grupo[0])]
+        if not partidos:
+            otros.append(_mejor_resultado(grupo))
+            continue
+        empezados = [f for f in grupo if any(f["publicado_unix"] >= o["inicio_unix"] for o in partidos)]
+        validos = [f for f in grupo if any(_ya_pudo_terminar(f, o) for o in partidos)]
+        if validos:
+            mejor = _mejor_resultado(validos)
+            for partido in partidos:
+                _poner_resultado(partido, mejor)
+        elif not empezados:   # se publicó antes de que empezara: habla de otro partido
+            otros.append(_mejor_resultado(grupo))
     return otros
 
 
@@ -837,6 +899,9 @@ CIUDADES = {"cbba": "cochabamba", "cba": "cochabamba", "scz": "santa cruz", "sc"
             "lp": "la paz", "lpz": "la paz", "tja": "tarija", "pts": "potosi", "chuq": "chuquisaca"}
 
 
+GENERICOS = {"deportivo", "atletico", "real", "sporting", "racing", "union"}
+
+
 def mismo_equipo(a: str, b: str) -> bool:
     """"R.Vallecano" y "Rayo Vallecano", o "ATL. Madrid" y "Atlético de Madrid", son el mismo."""
     # "La Salle Cbba" y "La Salle (Cochabamba)": la ciudad abreviada vale por la ciudad.
@@ -850,7 +915,9 @@ def mismo_equipo(a: str, b: str) -> bool:
     a, b = clave_equipo(a).replace(" ", ""), clave_equipo(b).replace(" ", "")
     if not a or not b:
         return False
-    if a == b or (min(len(a), len(b)) >= 4 and (a in b or b in a)):
+    # "Deportivo" a secas no dice cuál: puede ser La Coruña o Mineros.
+    corto = min(a, b, key=len)
+    if a == b or (len(corto) >= 4 and corto not in GENERICOS and (a in b or b in a)):
         return True
     return SequenceMatcher(None, a, b).ratio() >= 0.8
 
@@ -860,8 +927,17 @@ def mismo_partido(a: dict, b: dict) -> bool:
     if a["inicio_unix"] != b["inicio_unix"]:
         return False
     if a["local"] and b["local"]:
-        return _comparten_equipo(a, b)
-    return clave_equipo(a["titulo"]) == clave_equipo(b["titulo"])
+        if _comparten_equipo(a, b):
+            return True
+        # "Deportivo vs Real Madrid" y "Deportivo La Coruña vs Real Madrid": un equipo no juega dos
+        # partidos a la vez, así que con el rival y la hora iguales el nombre corto basta.
+        def cabe(x, y):
+            x, y = sorted((clave_equipo(x).split(), clave_equipo(y).split()), key=len)
+            return bool(x) and y[:len(x)] == x
+        return _mismo_nivel(a, b) and (
+            (mismo_equipo(a["local"], b["local"]) and cabe(a["visitante"], b["visitante"]))
+            or (mismo_equipo(a["visitante"], b["visitante"]) and cabe(a["local"], b["local"])))
+    return False   # programas y votaciones los junta `programas.unir`
 
 
 def fusionar(previo: dict, otro: dict):

@@ -2,9 +2,10 @@ name: Actualizar noticias de Facebook
 
 on:
   schedule:
-    # Solo despierta cada 30 minutos: decidir.py resuelve si toca leer Facebook
-    # (seguido con partidos, cada 6 horas con calma). GitHub puede retrasarlo.
-    - cron: "7,37 * * * *"
+    # Solo despierta: decidir.py resuelve si toca leer Facebook (seguido con partidos, cada 6 horas
+    # con calma). GitHub salta la mayoría de los turnos, así que se piden cuatro por hora; los que
+    # sobran terminan en segundos sin leer nada.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       solo_si_toca:

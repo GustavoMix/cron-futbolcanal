@@ -5,7 +5,7 @@ y [Entel Gol](https://www.facebook.com/entelgol) y las deja en un JSON para la a
 
 ## Cada cuánto actualiza
 
-El workflow se despierta cada 30 minutos y `decidir.py` mira la última lectura:
+El workflow pide despertar cada 15 minutos (GitHub salta la mayoría de los turnos) y `decidir.py` mira la última lectura:
 
 | Situación | Lee Facebook |
 |---|---|
@@ -156,6 +156,18 @@ fijos. Usa el mismo secreto `GEMINI_API_KEY`.
 Cada evento trae además `categoria` (futbol, automovilismo...), `estadio`, y si el partido se
 movió de hora, `hora_cambiada` y `hora_anterior`.
 
+**Partido, programa o votación:** `tipo` dice qué es cada evento (`programas.py`):
+
+- `partido`: se juega; trae `local` y `visitante`. El fútbol virtual lleva `categoria` "esports".
+- `programa`: se emite. Trae `programa` ("Galácticos"), `tema` (de qué habla), `descripcion` y, si el
+  anuncio los nombra, `conductores`. Un programa que comenta un partido no es ese partido. Cada
+  emisión sale una vez aunque la anuncien varias publicaciones. Si el anuncio no dice la hora,
+  `hora_habitual` es la que más se repite en sus otros anuncios (orientativa).
+- `votacion`: el público vota ("Qué Golazo"); `cruces` son los enfrentamientos. No tiene hora.
+
+Los clips de algo ya emitido y las declaraciones no son eventos. Para que se reconozca otro programa
+se añade una fila a `PROGRAMAS` en `programas.py`.
+
 **Escudos:** los que pongas a mano en `escudos/` mandan. Para los demás equipos de la agenda
 se busca su página en Wikipedia (español, luego inglés) y se toma su imagen principal, el
 escudo. Se busca una sola vez por equipo y solo se acepta una página de fútbol con un nombre
@@ -194,7 +206,9 @@ no había uno anunciado, se crea. Una alineación con menos de 5 jugadores por l
 Profesional de Fútbol Boliviano" son uno).
 
 **Resultados:** un resultado solo se une a un partido si coinciden los dos equipos, es de la
-misma categoría (un Sub-19 no es el de primera) y se publicó después de que empezara.
+misma categoría (un Sub-19 no es el de primera) y se publicó cuando ya pudo haber terminado (100
+minutos después de empezar; 75 en juveniles): antes es un marcador parcial. Si hay varios resultados
+distintos vale el que dicen más publicaciones y, si empatan, el más nuevo.
 
 **Memoria de eventos:** los partidos de la corrida anterior que ya no salen en la actual (la IA
 los leyó distinto, un afiche salió del historial...) se siguen mostrando, con `recordado: true`,

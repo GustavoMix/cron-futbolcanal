@@ -21,6 +21,7 @@ from playwright.sync_api import sync_playwright
 import agenda_ia
 import clasificar_ia
 import escudos_auto
+import programas
 import ritmo_ia
 from facebook import Navegador, Recolector, caducidad
 
@@ -189,7 +190,7 @@ def armar(pieza: dict, rec: Recolector, fuente: str, salida: Path, previa: dict 
         "video": video,
         "visto_primera_vez": previa.get("visto_primera_vez") or iso(),
         "actualizado": iso(),
-        **{k: previa[k] for k in ("ia_eventos", "ia_tablas", "ia_alineaciones", "ia_clase", "ia_fallos", "ia_fallo_unix") if k in previa},
+        **{k: previa[k] for k in ("ia_eventos", "ia_tablas", "ia_alineaciones", "ia_version", "ia_clase", "ia_fallos", "ia_fallo_unix") if k in previa},
     }
 
 
@@ -364,7 +365,8 @@ def main() -> int:
     canon = agenda_ia.canon_de(publicaciones, agenda_ia.equipos_conocidos())
     torneos_canon = agenda_ia.canon_torneos(publicaciones)
     eventos = agenda_ia.eventos_del_feed(publicaciones, canon, torneos_canon)
-    eventos = agenda_ia.conservar_eventos(eventos, feed.get("eventos"), time.time())
+    eventos = agenda_ia.conservar_eventos(
+        eventos, programas.limpiar_previos(feed.get("eventos"), publicaciones), time.time())
     tablas = agenda_ia.tablas_del_feed(publicaciones, canon, torneos_canon)
     goleadores = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon)
     asistentes = agenda_ia.goleadores_del_feed(publicaciones, canon, torneos_canon, "asistentes")

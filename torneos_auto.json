@@ -1,0 +1,222 @@
+{
+ "torneos": [
+  {
+   "nombres": [
+    "AFC Champions League",
+    "AFC Champions League Elite"
+   ],
+   "archivo": "torneo_afc-champions-league-elite.png"
+  },
+  {
+   "nombres": [
+    "Bundesliga"
+   ],
+   "archivo": "torneo_bundesliga.png"
+  },
+  {
+   "nombres": [
+    "Copa Paceña",
+    "Copa Bolivia 2026"
+   ],
+   "archivo": "torneo_copa-bolivia-2026.png"
+  },
+  {
+   "nombres": [
+    "Copa Libertadores",
+    "Copa Libertadores de América"
+   ],
+   "archivo": "torneo_copa-libertadores-de-america.png"
+  },
+  {
+   "nombres": [
+    "Copa Simón Bolívar"
+   ],
+   "archivo": "torneo_copa-simon-bolivar.png"
+  },
+  {
+   "nombres": [
+    "Copa Argentina",
+    "Copa Argentina (fútbol)"
+   ],
+   "archivo": "torneo_copa-argentina-futbol.png"
+  },
+  {
+   "nombres": [
+    "Copa Italia"
+   ],
+   "archivo": "torneo_copa-italia.png"
+  },
+  {
+   "nombres": [
+    "Copa del Rey"
+   ],
+   "archivo": "torneo_copa-del-rey.png"
+  },
+  {
+   "nombres": [
+    "Copa Brasil",
+    "Copa de Brasil"
+   ],
+   "archivo": "torneo_copa-de-brasil.png"
+  },
+  {
+   "nombres": [
+    "Fórmula 1",
+    "Cadillac in Formula One"
+   ],
+   "archivo": "torneo_cadillac-in-formula-one.png"
+  },
+  {
+   "nombres": [
+    "LaLiga",
+    "La Liga"
+   ],
+   "archivo": "torneo_la-liga.png"
+  },
+  {
+   "nombres": [
+    "Liga Portugal",
+    "Segunda División de Portugal"
+   ],
+   "archivo": "torneo_segunda-division-de-portugal.png"
+  },
+  {
+   "nombres": [
+    "Ligue 1"
+   ],
+   "archivo": "torneo_ligue-1.png"
+  },
+  {
+   "nombres": [
+    "Premier League"
+   ],
+   "archivo": "torneo_premier-league.png"
+  },
+  {
+   "nombres": [
+    "Serie A",
+    "Campeonato Brasileño de Serie A"
+   ],
+   "archivo": "torneo_campeonato-brasileno-de-serie-a.png"
+  },
+  {
+   "nombres": [
+    "Copa Intercontinental"
+   ],
+   "archivo": "torneo_copa-intercontinental.png"
+  },
+  {
+   "nombres": [
+    "Europa League",
+    "UEFA Europa League"
+   ],
+   "archivo": "torneo_uefa-europa-league.png"
+  },
+  {
+   "nombres": [
+    "LIBOBASQUET",
+    "C.A. Nacional Potosí (basketball)"
+   ],
+   "archivo": "torneo_ca-nacional-potosi-basketball.png"
+  },
+  {
+   "nombres": [
+    "Carabao Cup",
+    "Copa de la Liga de Inglaterra"
+   ],
+   "archivo": "torneo_copa-de-la-liga-de-inglaterra.png"
+  },
+  {
+   "nombres": [
+    "Ascenso Boliviano",
+    "Copa Bolivia de Ascenso"
+   ],
+   "archivo": "torneo_copa-bolivia-de-ascenso.png"
+  },
+  {
+   "nombres": [
+    "Copa Sudamericana"
+   ],
+   "archivo": "torneo_copa-sudamericana.png"
+  },
+  {
+   "nombres": [
+    "Copa de Países Bajos",
+    "Copa de los Países Bajos"
+   ],
+   "archivo": "torneo_copa-de-los-paises-bajos.png"
+  },
+  {
+   "nombres": [
+    "Fútbol Boliviano",
+    "Liga del Fútbol Profesional Boliviano"
+   ],
+   "archivo": "torneo_liga-del-futbol-profesional-boliviano.png"
+  },
+  {
+   "nombres": [
+    "Liga Endesa",
+    "Liga ACB"
+   ],
+   "archivo": "torneo_liga-acb.png"
+  },
+  {
+   "nombres": [
+    "UEFA Conference League"
+   ],
+   "archivo": "torneo_uefa-conference-league.png"
+  },
+  {
+   "nombres": [
+    "Eredivisie"
+   ],
+   "archivo": "torneo_eredivisie.png"
+  },
+  {
+   "nombres": [
+    "Süper Lig"
+   ],
+   "archivo": "torneo_super-lig.png"
+  },
+  {
+   "nombres": [
+    "Supercopa de Italia"
+   ],
+   "archivo": "torneo_supercopa-de-italia.png"
+  },
+  {
+   "nombres": [
+    "Championship",
+    "WWE Championship"
+   ],
+   "archivo": "torneo_wwe-championship.png"
+  }
+ ],
+ "sin_logo": {
+  "afc liga de campeones elite": "2026-11-29T13:59:50-04:00",
+  "asociacion de futbol cochabamba": "2026-11-29T15:31:48-04:00",
+  "afc": "2026-11-30T00:11:48-04:00",
+  "amistoso internacional femenina": "2026-12-01T22:08:50-04:00",
+  "copa de alemania": "2026-12-02T14:33:54-04:00",
+  "euroleague": "2026-12-06T06:14:52-04:00",
+  "libo basquet": "2026-12-07T05:48:47-04:00",
+  "liga profesional de futbol boliviano": "2026-12-08T18:24:27-04:00",
+  "liga nacional sub 17": "2026-12-24T10:22:06-04:00",
+  "entel gol": "2026-12-14T04:18:34-04:00",
+  "entel liga del dragon 2026": "2026-12-14T04:18:34-04:00",
+  "liga sub 15": "2026-12-14T04:18:34-04:00",
+  "entel liga del dragon": "2026-12-15T01:39:36-04:00",
+  "liga nacional sub 19": "2026-12-15T01:39:36-04:00",
+  "octavos de final": "2026-12-15T01:39:36-04:00",
+  "ascenso y descenso indirecto": "2026-12-15T21:35:56-04:00",
+  "ascenso o descenso indirecto": "2026-12-16T22:16:44-04:00",
+  "champions league femenina": "2026-12-17T04:53:44-04:00",
+  "copa bbva": "2026-12-17T16:31:55-04:00",
+  "final de liga": "2026-12-18T00:59:50-04:00",
+  "liga nacional sub 15": "2026-12-18T07:08:56-04:00",
+  "liga boliviana": "2026-12-19T01:41:53-04:00",
+  "liga sub 19 semifinal": "2026-12-19T07:51:47-04:00",
+  "que golazo": "2026-12-19T16:12:16-04:00",
+  "cuartos de final": "2026-12-21T14:53:34-04:00"
+ }
+}
